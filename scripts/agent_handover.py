@@ -160,8 +160,10 @@ def _load(folder: Path, mission: str) -> list[dict]:
             entry = check_entry(json.loads(numbers[seq].read_text(encoding="utf-8-sig")), mission, seq)
             check_sequence(trail, entry)
         except (ValueError, TypeError) as error:
-            raise TrailError(f"Entry {seq:04d} is invalid ({error}): fix or quarantine it by "
-                             "hand; the trail is left untouched") from error
+            raise TrailError(f"Entry {seq:04d} is invalid ({error}): quarantine it by hand, "
+                             "never edit it in place (original byte for byte to "
+                             f"../handover-rejete/{seq:04d}.json, a corrective step entry at the "
+                             "same number citing its sha256); the trail is left untouched") from error
         trail.append(entry)
     return trail
 

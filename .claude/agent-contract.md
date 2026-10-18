@@ -167,7 +167,16 @@ committed: `results/agent_runs/<mission>/handover/NNNN.json`.
   --agent <role> --text "..."` (`--ref`, `--tool-calls`/`--attempts`/`--seconds`
   for consumed budget, `--resolves <n>` on the decision answering question n).
 - Without a shell: Glob the folder, then Write the NEXT number, zero-padded to
-  four digits, as a new file. Never rewrite an existing entry.
+  four digits, as a new file. Never rewrite an existing entry. The caller of
+  an agent without a shell runs `resume` at hand-back, so a malformed entry is
+  caught while its author can still be asked.
+- An entry the schema refuses is never edited in place. Move the original
+  byte for byte to `results/agent_runs/<mission>/handover-rejete/NNNN.json`,
+  write at the SAME number a corrective `step` entry (agent: the corrector)
+  that restates its content correctly and cites the quarantined file with its
+  sha256, then run `resume` again: the numbering stays contiguous and the
+  rejected bytes are kept (hardened on 2026-10-18, after an entry corrected in
+  place in a SAPFX mission).
   `{"schema_version": 1, "mission_id": "<mission>", "seq": 3, "agent": "<role>",
   "kind": "finding", "timestamp": "<ISO date>", "text": "...", "refs": [...]}`
 - Kinds: `mission` first and only first (adds `target`, `mode`, `invariant`,
