@@ -188,6 +188,15 @@ Rules that make the ventilation work:
      command-line variables only;
    - one test per scenario, same order and names as the spec, `Test Tags` per
      domain (plus `deep` for long sweeps);
+   - each test names its spec scenario with the tag `scenario:<id>`, `<id>`
+     being the identifier that opens the scenario's `###` heading in the spec
+     (`1`, `S1`, `ARX-20`); when the spec gives the Jira issue of the
+     scenario's requirement, its key goes in the same tag,
+     `scenario:<id>:<KEY-123>` (the key only, never the issue itself); a test
+     that covers two scenarios carries two tags. This is the scenario level of
+     the traceability matrix: scenarios without a test, tests without a
+     scenario and Jira keys per scenario are computed from it, never written by
+     hand;
    - preconditions from the spec become setup keywords.
 6. **Gates, in this order, report real results**:
    - dry run: `robot --dryrun --outputdir results/dry <suite path>`, this is
