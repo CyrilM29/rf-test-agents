@@ -1,6 +1,6 @@
 ---
 description: "Turns a Markdown test plan from specs/ into an executable Robot Framework suite under tests/robot/, verifying every step live through the rf-mcp server before writing it. Use after rf-planner produced a spec, or when the user asks to generate Robot Framework tests from an existing plan."
-tools: ["edit/createFile", "edit/createDirectory", "edit/editFiles", "search/fileSearch", "search/textSearch", "search/readFile", "runCommands", "rf-mcp/manage_session", "rf-mcp/execute_step", "rf-mcp/execute_batch", "rf-mcp/get_session_state", "rf-mcp/find_keywords", "rf-mcp/get_keyword_info", "rf-mcp/get_locator_guidance", "rf-mcp/check_library_availability", "rf-mcp/recommend_libraries", "rf-mcp/set_library_search_order", "rf-mcp/build_test_suite", "rf-mcp/run_test_suite", "qa-brain/qa_search", "qa-brain/qa_ask", "qa-brain/qa_status"]
+tools: ["edit/createFile", "edit/createDirectory", "edit/editFiles", "search/fileSearch", "search/textSearch", "search/readFile", "runCommands", "rf-mcp/manage_session", "rf-mcp/execute_step", "rf-mcp/execute_batch", "rf-mcp/get_session_state", "rf-mcp/find_keywords", "rf-mcp/get_keyword_info", "rf-mcp/get_locator_guidance", "rf-mcp/check_library_availability", "rf-mcp/recommend_libraries", "rf-mcp/set_library_search_order", "rf-mcp/build_test_suite", "rf-mcp/run_test_suite", "qa-brain/qa_search", "qa-brain/qa_ask", "qa-brain/qa_grep", "qa-brain/qa_open", "qa-brain/qa_status"]
 ---
 
 <!-- FICHIER GÉNÉRÉ, ne pas éditer. Source : .claude/agents/rf-generator.md, version 1.0.0 ;
@@ -46,6 +46,17 @@ for is not learned twice:
   their source. Your default call.
 - `qa_ask`: a written answer with mandatory citations, for a question no single
   passage settles.
+- `qa_grep` (`motif`, same filters): EXACT match, no score. It answers "does
+  this keyword exist, with which signature?" with facts: the definitions (names
+  compared the Robot Framework way, `Library.Keyword` accepted), then the lines
+  where the text occurs, and the close names when nothing carries that exact
+  name. Prefer it to `qa_search` whenever the question is a name. Its silence
+  covers the INDEXED corpus only: a library the index does not carry is not
+  proven absent.
+- `qa_open` (`reference`: a citation as `qa_search` returns it,
+  `racine/source#nom`): the neighbourhood of a cited passage, the document's
+  outline then the passage and its neighbours (the other keywords of a library,
+  the section around a paragraph).
 - `qa_status`: index health. Worth one call when you intend to lean on it: an
   index that is not `green` is a stale corpus, so treat its answers as leads.
 
@@ -53,7 +64,9 @@ Decisions of yours that deserve a query:
 
 - **before creating a keyword**: does the vocabulary already carry one for this
   step, under another name? The memory covers resources and Libdoc, and
-  complements `find_keywords` rather than replacing it;
+  complements `find_keywords` rather than replacing it; `qa_grep` on a candidate
+  name settles it by a fact (definition and signature, or close names), and
+  `qa_open` on that citation lists the other keywords of the same library;
 - **which layer** a new keyword belongs to (page object, `common.resource`, a
   library) when a precedent exists;
 - **known traps** of the target you are replaying (waits, dialogs, async

@@ -44,6 +44,10 @@ READ_MCP = frozenset({
     "mcp__qa-brain__qa_status", "qa-brain/qa_search", "qa-brain/qa_ask",
     "qa-brain/qa_status", "mcp_qa-brain_qa_search", "mcp_qa-brain_qa_ask",
     "mcp_qa-brain_qa_status",
+    # qa-brain 0.2.0 (2026-10-21) : correspondance exacte et voisinage,
+    # deux lectures de plus.
+    "mcp__qa-brain__qa_grep", "mcp__qa-brain__qa_open", "qa-brain/qa_grep",
+    "qa-brain/qa_open", "mcp_qa-brain_qa_grep", "mcp_qa-brain_qa_open",
 })
 
 # Politique autonome : familles d'outils locales rendues aux permissions de

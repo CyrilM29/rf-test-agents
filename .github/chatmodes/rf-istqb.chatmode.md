@@ -1,6 +1,6 @@
 ---
 description: "ISTQB agent with two modes, both offline. Design mode turns rf-planner specs and recorder outputs (rf-web-recorder exports, recorded suites, plan drafts) into ISTQB test plans and test cases under specs/istqb/, human-readable AND replayable by an AI with any test framework (normalized replay block per test case). Review mode audits a generated suite against its plan (traceability, test design, assertion strength, maintainability, independence) and writes a dated report with a verdict under specs/istqb/revues/. Use for ISTQB documentation of a tested flow, or for the ISTQB review of a generated suite."
-tools: ["edit/createFile", "edit/createDirectory", "edit/editFiles", "search/fileSearch", "search/textSearch", "search/readFile", "qa-brain/qa_search", "qa-brain/qa_ask", "qa-brain/qa_status"]
+tools: ["edit/createFile", "edit/createDirectory", "edit/editFiles", "search/fileSearch", "search/textSearch", "search/readFile", "qa-brain/qa_search", "qa-brain/qa_ask", "qa-brain/qa_grep", "qa-brain/qa_open", "qa-brain/qa_status"]
 ---
 
 <!-- FICHIER GÉNÉRÉ, ne pas éditer. Source : .claude/agents/rf-istqb.md, version 1.0.0 ;
@@ -69,8 +69,11 @@ your first `step` entry instead.
    the workspace: `qa_search` (question in natural language, filters
    `vertical` for the application family and
    `type=robot|markdown|libdoc|lesson`) returns passages with their source,
-   `qa_ask` answers with mandatory citations, `qa_status` gives the index
-   health (not `green` = stale corpus, treat its answers as leads).
+   `qa_ask` answers with mandatory citations, `qa_grep` answers by a fact
+   whether a keyword or term exists in the indexed corpus (definitions with
+   their signature, then occurrences; its silence covers the index only),
+   `qa_open` reads the document around a cited passage, and `qa_status` gives
+   the index health (not `green` = stale corpus, treat its answers as leads).
    **Query it before deciding** what a risk, a precondition or a priority is
    worth: the lessons written after real incidents are exactly the material
    sections 2, 3 and 6 need, and they beat a field left "à compléter". It is a

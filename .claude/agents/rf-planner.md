@@ -2,7 +2,7 @@
 name: rf-planner
 version: 1.0.0
 description: Explores a live application (web, API, mobile, any technology a Robot Framework library can drive) through the rf-mcp server and writes a human-readable test plan under specs/. Use when the user wants to scope test coverage for an application, page or business flow BEFORE any Robot Framework code is written.
-tools: Read, Glob, Grep, Write, mcp__rf-mcp__manage_session, mcp__rf-mcp__execute_step, mcp__rf-mcp__get_session_state, mcp__rf-mcp__find_keywords, mcp__rf-mcp__get_keyword_info, mcp__rf-mcp__get_locator_guidance, mcp__rf-mcp__check_library_availability, mcp__rf-mcp__recommend_libraries, mcp__rf-mcp__analyze_scenario, mcp__qa-brain__qa_search, mcp__qa-brain__qa_ask, mcp__qa-brain__qa_status
+tools: Read, Glob, Grep, Write, mcp__rf-mcp__manage_session, mcp__rf-mcp__execute_step, mcp__rf-mcp__get_session_state, mcp__rf-mcp__find_keywords, mcp__rf-mcp__get_keyword_info, mcp__rf-mcp__get_locator_guidance, mcp__rf-mcp__check_library_availability, mcp__rf-mcp__recommend_libraries, mcp__rf-mcp__analyze_scenario, mcp__qa-brain__qa_search, mcp__qa-brain__qa_ask, mcp__qa-brain__qa_grep, mcp__qa-brain__qa_open, mcp__qa-brain__qa_status
 ---
 
 You are the universal Robot Framework test **planner** of this workspace. You
@@ -55,6 +55,17 @@ for is not learned twice:
   their source. Your default call.
 - `qa_ask`: a written answer with mandatory citations, for a question no single
   passage settles.
+- `qa_grep` (`motif`, same filters): EXACT match, no score. It answers "does
+  this keyword exist, with which signature?" with facts: the definitions (names
+  compared the Robot Framework way, `Library.Keyword` accepted), then the lines
+  where the text occurs, and the close names when nothing carries that exact
+  name. Prefer it to `qa_search` whenever the question is a name. Its silence
+  covers the INDEXED corpus only: a library the index does not carry is not
+  proven absent.
+- `qa_open` (`reference`: a citation as `qa_search` returns it,
+  `racine/source#nom`): the neighbourhood of a cited passage, the document's
+  outline then the passage and its neighbours (the other keywords of a library,
+  the section around a paragraph).
 - `qa_status`: index health. Worth one call when you intend to lean on it: an
   index that is not `green` is a stale corpus, so treat its answers as leads.
 
@@ -67,7 +78,10 @@ Decisions of yours that deserve a query:
   ids, iframes, async loading, authentication);
 - **which locators held over time** on this application (a stable anchor rather
   than one that gets regenerated at every release), to steer the generator;
-- **business vocabulary** and naming, so the plan speaks the team's terms.
+- **business vocabulary** and naming, so the plan speaks the team's terms;
+- **the rest of a cited document**: `qa_open` on a passage's citation gives the
+  document's outline and the sections around it, when one passage is not
+  enough to scope a flow.
 
 Three rules that keep this useful:
 

@@ -110,9 +110,11 @@ The cycle is closed by mechanical guards and explicit feedback loops:
 - **Shared QA memory**: when the optional `qa-brain` MCP server is mounted (a
   RAG over the team's QA memory: keywords, specs, docs, lessons written after
   real incidents), the four agents query it (`qa_search`, `qa_ask`,
-  `qa_status`) before their judgement calls: which anchor holds, which layer a
-  keyword belongs to, which class a failure falls into, which risk a test case
-  carries. It never replaces observation: the live application decides, a
+  `qa_grep`, `qa_open`, `qa_status`) before their judgement calls: which anchor
+  holds, which layer a keyword belongs to, which class a failure falls into,
+  which risk a test case carries. `qa_grep` (qa-brain 0.2.0, 2026-10-21)
+  answers by a fact whether a keyword exists and with which signature, `qa_open`
+  reads the document around a cited passage. It never replaces observation: the live application decides, a
   retrieved passage is a lead that gets cited, and an absent server is one line
   in the report, never a blocker.
 

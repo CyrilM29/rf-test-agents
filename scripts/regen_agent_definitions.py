@@ -195,6 +195,7 @@ def iter_renders(root):
             if set(meta["tools"].split(", ")) - {
                 "Read", "Glob", "Grep", "mcp__qa-brain__qa_search",
                 "mcp__qa-brain__qa_ask", "mcp__qa-brain__qa_status",
+                "mcp__qa-brain__qa_grep", "mcp__qa-brain__qa_open",
             }:
                 raise ValueError("Verifier tools must remain read-only")
             dest = root / ".github" / "agents" / (name + ".agent.md")
