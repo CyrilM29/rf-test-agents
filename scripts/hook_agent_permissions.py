@@ -48,6 +48,12 @@ READ_MCP = frozenset({
     # deux lectures de plus.
     "mcp__qa-brain__qa_grep", "mcp__qa-brain__qa_open", "qa-brain/qa_grep",
     "qa-brain/qa_open", "mcp_qa-brain_qa_grep", "mcp_qa-brain_qa_open",
+    # Recherche de keywords (2026-10-22, decision de Cyril, venue de SAPFX) :
+    # les agents la font avant chaque choix de keyword, et elle ne lit qu'un
+    # catalogue. Une verticale ajoute les noms de son propre serveur.
+    "mcp__rf-mcp__find_keywords", "mcp__rf-mcp__get_keyword_info",
+    "rf-mcp/find_keywords", "rf-mcp/get_keyword_info",
+    "mcp_rf-mcp_find_keywords", "mcp_rf-mcp_get_keyword_info",
 })
 
 # Politique autonome : familles d'outils locales rendues aux permissions de

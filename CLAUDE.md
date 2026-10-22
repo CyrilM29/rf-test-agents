@@ -196,9 +196,11 @@ python scripts/agent_handover.py resume <mission>   # read an interrupted missio
 8. **Ground rules are quadruplicated by design**: conventions and the rf-mcp
    session ritual appear in the three agent files AND here. Any change must be
    mirrored in all four in the same commit (each agent carries a sync note).
-9. **Spec lifecycle markers** close the feedback loops: the healer marks a
-   functionally-changed spec `> **Statut : PÉRIMÉE (date)**, …` (blocks
-   `check_spec_sync.py` until the planner re-explores and removes it); the
+9. **Spec lifecycle markers** close the feedback loops: on a genuine
+   functional change the healer returns `needs_human` and PROPOSES the marker
+   `> **Statut : PÉRIMÉE (date)**, …`, which only an authorized planner applies
+   (contract § Roles and verdicts; it blocks `check_spec_sync.py` until the
+   planner re-explores and removes it); the
    generator records reality/spec divergences under
    `## Écarts constatés à la génération` before re-stamping; every heal
    session appends to `docs/heal-journal.md`.

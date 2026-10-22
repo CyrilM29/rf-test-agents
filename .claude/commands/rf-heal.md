@@ -11,4 +11,6 @@ variables needed to reproduce; never invent credentials.
 
 Then launch the agent, wait for its result, and relay its report (root causes,
 each repair as before → after with its live evidence, final robot run status,
-tests skipped with reasons) to the user.
+its verdict; a healer never skips a test: a functional change or a data drift
+comes back as `needs_human`, with the marker it proposes to the planner) to
+the user.

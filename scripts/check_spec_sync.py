@@ -13,7 +13,7 @@ les deux sens :
   changement en re-stampant), jamais éditer la suite à la main en silence ;
 * un marqueur pointant vers un plan disparu est cassé → exit 1 ;
 * un plan portant le marqueur ``> **Statut : PÉRIMÉE (…)**`` (posé par
-  rf-healer après un vrai changement fonctionnel) → exit 1 tant que
+  rf-planner, sur proposition de rf-healer, après un vrai changement fonctionnel) → exit 1 tant que
   rf-planner n'a pas ré-exploré le flux et retiré le marqueur ;
 * les plans sans suite sont listés à titre informatif (le generator n'est
   peut-être pas encore passé), jamais bloquant.
@@ -47,7 +47,7 @@ MARKER = re.compile(
     r"Spec:\s*(?P<spec>specs/[^\s]+\.md)\s*"
     r"\(sha256:(?P<digest>[0-9a-f]{12})(?:,\s*(?P<date>\d{4}-\d{2}-\d{2}))?\)")
 
-# Marqueur posé par rf-healer en tête de spec après un vrai changement
+# Marqueur posé par rf-planner (sur proposition de rf-healer) en tête de spec après un vrai changement
 # fonctionnel ; retiré par rf-planner à la ré-exploration.
 STALE = re.compile(r"^>\s*\*\*Statut\s*:\s*PÉRIMÉE", re.MULTILINE)
 
@@ -100,7 +100,7 @@ def check(repo_root: Path) -> int:
                 continue
             if STALE.search(spec_path.read_text(encoding="utf-8")):
                 problems.append(
-                    "specs/%s : marquée PÉRIMÉE par rf-healer (changement "
+                    "specs/%s : marquée PÉRIMÉE par rf-planner sur proposition de rf-healer (changement "
                     "fonctionnel) : re-explorer via /rf-plan ; le planner "
                     "retire le marqueur" % spec_path.name)
     if problems:

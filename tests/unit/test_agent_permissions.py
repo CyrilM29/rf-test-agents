@@ -28,6 +28,23 @@ def test_read_preserves_host_permissions(tool, key):
 
 
 @pytest.mark.parametrize("tool", [
+    "mcp__rf-mcp__find_keywords", "mcp__rf-mcp__get_keyword_info",
+    "rf-mcp/find_keywords", "mcp_rf-mcp_get_keyword_info",
+])
+def test_keyword_search_is_a_read_even_under_read_only(tool):
+    """2026-10-22 : the agents search a keyword before every keyword choice;
+    these tools read a catalog, nothing on the target or the workstation."""
+    assert verdict(tool, {"query": "click a button"}) is None
+    assert verdict(tool, {"query": "click a button"}, read_only=True) is None
+
+
+def test_keyword_search_readers_do_not_open_the_other_rf_mcp_tools():
+    for tool in ("mcp__rf-mcp__execute_step", "mcp__rf-mcp__manage_session",
+                 "mcp__rf-mcp__get_session_state"):
+        assert verdict(tool, {"keyword": "x"}) == "ask"
+
+
+@pytest.mark.parametrize("tool", [
     "Bash", "PowerShell", "run_in_terminal", "runCommands", "apply_patch",
     "Write", "Edit", "create_file", "replace_string_in_file",
     "mcp__rf-mcp__execute_step", "rf-mcp-sap/execute_step",

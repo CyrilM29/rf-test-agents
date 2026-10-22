@@ -180,8 +180,9 @@ more stable anchor there.
 
 When updating an existing spec, honor its lifecycle markers:
 
-- a `> **Statut : PÉRIMÉE (…)**` blockquote (left by the rf-healer after a
-  genuine functional change) means THIS re-exploration is what clears it:
+- a `> **Statut : PÉRIMÉE (…)**` blockquote (applied by an authorized planner,
+  usually on the rf-healer's proposal after a genuine functional change)
+  means THIS re-exploration is what clears it:
   re-observe the flow, update the scenarios, then **remove the marker**;
 - an `## Écarts constatés à la génération` section (left by the rf-generator)
   lists where the plan diverged from reality: resolve each divergence into

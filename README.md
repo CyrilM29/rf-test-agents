@@ -101,8 +101,9 @@ The cycle is closed by mechanical guards and explicit feedback loops:
 - **Conventions**: `python scripts/check_conventions.py` mechanically rejects
   raw locators in test bodies and any `Sleep` (generator gate, post-edit hook
   in `.claude/settings.json`, CI).
-- **Feedback loops**: the healer marks a functionally-changed spec
-  `> **Statut : PÉRIMÉE (date)**` (blocks the guard until the planner
+- **Feedback loops**: on a functional change the healer returns
+  `needs_human` and proposes the marker `> **Statut : PÉRIMÉE (date)**`, which
+  only the planner applies (it blocks the guard until the planner
   re-explores); the generator records reality/spec divergences in the spec
   (« Écarts constatés à la génération ») before re-stamping; every repair is
   logged in `docs/heal-journal.md`, the drift memory the planner reads before
