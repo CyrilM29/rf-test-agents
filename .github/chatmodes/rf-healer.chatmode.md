@@ -124,9 +124,11 @@ planner/generator change, not permission to edit the test.
 ## Workflow
 
 1. **Reproduce.** Run the failing test for real and read the failure:
-  Load the RobotCode skill first, use the project-local CLI and resolved
-  configuration, preserving suite context, profile and variables. Inspect
-  results with RobotCode, never raw XML. Never "fix" an unreproduced failure.
+  use the project-local CLI and resolved configuration, preserving suite
+  context, profile and variables. Inspect results with RobotCode when it is
+  installed, otherwise through the Robot result API
+  (`robot.api.ExecutionResult`), never by grepping raw XML. Never "fix" an
+  unreproduced failure.
    Credentials come from the user and never land in a file (convention #6):
    pass them as typed command-line variables:
    `-v "APP_PASSWORD: Secret:<value>"`. **The space after the variable name's

@@ -111,7 +111,8 @@ them from strict fields: `failure_class`, `target_matches`,
 Flags are booleans, counts non-negative integers. This validates SUPPLIED
 facts, not their truth. Verifier outcomes remain separate: `verified`,
 `rejected`, `needs_human`, `not_verified`. Artifact review is not a live run.
-Use project-local RobotCode for suite selection and result inspection; do not
+Use project-local RobotCode for suite selection and result inspection when it is
+installed, otherwise the Robot result API (`robot.api.ExecutionResult`); do not
 interpret raw execution XML manually or shrink the suite's resolution context.
 
 ## Budgets, context and traces
