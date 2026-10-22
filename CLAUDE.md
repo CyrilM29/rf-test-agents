@@ -112,9 +112,10 @@ Channels: web (Browser/Playwright or SeleniumLibrary), HTTP APIs
 | `specs/` | Business test plans (Markdown, French): **the source of truth**. See its README for the contract. `specs/istqb/` holds the ISTQB test plans + test cases written by rf-istqb (test-design documentation, outside `check_spec_sync.py`'s scope), and `specs/istqb/revues/` its dated review reports of generated suites. |
 | `resources/common.resource` | Cross-page business keywords + global Setup/Teardown wrappers. |
 | `resources/page_objects/` | ONE `.resource` per page/screen/API domain: locator variables on top, business keywords below. The layer the generator writes and the healer patches. |
+| `resources/*.py`, `resources/js/` | In a vertical that needs them (none here, RF_GenAI has both): Python helper libraries imported by the page objects and JavaScript probes they read. They belong to the automation layer: the generator inventories them before writing, puts new Python there rather than inline in a suite, and the healer repairs a defect there as a defect of the project. |
 | `variables/` | `env_<env>.yaml` (environment data), `locators.py` (selectors shared across page objects). Never credentials, `Secret:` typed CLI variables only. |
 | `tests/robot/` | Generated suites, ventilated: `api/`, `ui/web/`, `ui/mobile/`, `cross/`. |
-| `scripts/check_spec_sync.py` | Provenance guard: each generated suite embeds its spec's sha256 (+ generation date); a spec changed without regeneration fails the guard, as does a spec carrying the healer's `> **Statut : PÉRIMÉE (…)**` marker. `--stamp` after each (re)generation. |
+| `scripts/check_spec_sync.py` | Provenance guard: each generated suite embeds its spec's sha256 (+ generation date); a spec changed without regeneration fails the guard, as does a spec carrying the `> **Statut : PÉRIMÉE (…)**` marker, which the healer proposes and only an authorized planner applies. `--stamp` after each (re)generation. |
 | `scripts/check_conventions.py` | Mechanical guard for conventions #1/#2: raw locators in test bodies, `Sleep` anywhere. Generator gate, hook, and CI. |
 | `scripts/check_guidance_sync.py` | Consistency guard for convention #8: the numbered conventions must stay carried by every agent definition (the three live agents share them with CLAUDE.md by design; the offline rf-istqb applies them to the documents it writes). Ported from SAPFX. |
 | `scripts/regen_agent_definitions.py` | Generates `.github/chatmodes/*.chatmode.md` (VS Code / Copilot dialect) from `.claude/agents/rf-*.md`; `--check` guards drift in CI. Ported from SAPFX. |
@@ -123,6 +124,7 @@ Channels: web (Browser/Playwright or SeleniumLibrary), HTTP APIs
 | `tests/unit/` | pytest tests of the guard scripts (`python -m pytest tests/unit -q`). |
 | `.github/workflows/ci.yml` | CI: unit tests + both guards (no robot dry run, channel libraries are not installed in CI). |
 | `results/` | Robot outputs (gitignored): always `--outputdir` here. |
+| `.gitattributes` | LF in the repository AND in the working copy (2026-10-22). A handoff sidecar pins the sha256 of its evidence on their bytes, so a CRLF checkout breaks a sidecar signed in LF (ODOOFX first, then RF_GenAI): every vertical that keeps sidecars pins LF the same way (contract § Handoff). |
 
 ## Commands
 
@@ -333,3 +335,16 @@ have no code dependency.
       49 unit tests, counter-proof played (neutering the screen and the exit
       code fails 9 of them); two negative eval cases. Propagated to SAPFX,
       RF_GenAI, ODOOFX and Playwright_GenAI the same day.
+- [x] **Family alignment from the SAPFX keyword-usage analysis (2026-10-22)**:
+      the healer inspects results with RobotCode when it is installed, the
+      Robot result API otherwise; only an authorized planner applies the
+      `PÉRIMÉE` marker, the healer proposes it; the permission hook treats
+      the keyword search tools of rf-mcp and of an overlay as reads, in the
+      three naming dialects; business keyword names follow the language the
+      project's resources layer already uses (locators and code identifiers
+      stay English); the generator inventories the Python helper libraries
+      of `resources/` and puts new Python there, the healer's repair surface
+      includes them; Browser's `Fill Secret` takes only `%ENV_VAR`; evidence
+      hashes are taken on the bytes and the repository pins LF
+      (`.gitattributes`). Propagated to SAPFX, ODOOFX and RF_GenAI the same
+      day; Playwright_GenAI not yet.

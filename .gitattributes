@@ -1,0 +1,14 @@
+# Store LF in the repository AND in the working copy, whatever core.autocrlf
+# says. A handoff sidecar pins the sha256 of its evidence files, computed on
+# their bytes: checked out in CRLF, a plan signed in LF no longer matches its
+# sidecar (seen on 2026-10-22 on the two arrosage-romandie plans).
+* text=auto eol=lf
+
+# Binary assets: never normalize.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.pdf binary

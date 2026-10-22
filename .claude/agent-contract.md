@@ -65,6 +65,10 @@ This is a template, not a valid artifact. Evidence files must exist and hashes
 match. The producer prepares hashes; agents without shell request prepared
 evidence. Paths are workspace-relative. Evidence identifies run, target and
 date. Hashes prove freshness, not authenticity or business correctness.
+Hashes are taken on the bytes: a repository that keeps sidecars pins LF in
+the working copy (`.gitattributes`, `eol=lf`), otherwise a CRLF checkout
+breaks a sidecar signed in LF (seen in ODOOFX, then in RF_GenAI on
+2026-10-22, both times reported as an unreadable artifact).
 Never include credentials or sensitive data in identifiers or metadata.
 `producer` names the agent that signed the sidecar and the `version` its
 definition carries; re-signing evidence never changes it. Schema 1 sidecars,

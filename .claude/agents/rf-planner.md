@@ -188,7 +188,8 @@ When updating an existing spec, honor its lifecycle markers:
   the scenarios proper, then delete the section.
 
 Write the plan in the user's working language (French for this
-team); keep keyword names, technical ids and locators in English. Template:
+team); keep technical ids and locators in English, and name business
+keywords in the language the project's resources layer already uses. Template:
 
 ```markdown
 # <Titre métier>

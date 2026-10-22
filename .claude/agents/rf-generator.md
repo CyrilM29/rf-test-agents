@@ -126,7 +126,10 @@ Rules that make the ventilation work:
 - **Environment data** comes from `variables/`
   (`Variables    ../../../../variables/env_dev.yaml`) or `-v` overrides;
   credentials NEVER live in a variables file: passwords stay typed
-  `Secret:` command-line variables (RF 7.4+), masked even at TRACE.
+  `Secret:` command-line variables (RF 7.4+), masked even at TRACE, except
+  for Browser's `Fill Secret`, which only reads an environment variable
+  (`%ENV_VAR`) end to end: `${password}` is refused and `$password` types the
+  literal `<secret>` (measured 2026-09-17).
 - Convention #1: the suite contains ZERO raw locators, every selector lives in
   a page object (or `variables/locators.py` when genuinely shared), never in
   the test body.
@@ -135,8 +138,10 @@ Rules that make the ventilation work:
 
 1. **Read the spec** (`specs/<slug>.md`): channel, preconditions, scenarios,
    expected results, the planner's list of missing business keywords.
-2. **Inventory the vocabulary**: read `resources/**/*.resource`; cross-check
-   with `find_keywords` / `get_keyword_info`. Never invent a keyword name: if
+2. **Inventory the vocabulary**: read `resources/**/*.resource` AND the Python
+   helper libraries the page objects import (`Library    ../<helper>.py`,
+   usually `resources/*.py`); cross-check with `find_keywords` /
+   `get_keyword_info`. Never invent a keyword name: if
    it is not defined in a resource or a library, it does not exist.
 3. **Open the live session** (rf-mcp runs at the workspace root):
    `recommend_libraries` + `check_library_availability`, then `manage_session`
@@ -240,9 +245,12 @@ as raw material and rewrite it to meet the rules below before saving.
 4. NEVER fabricate locators: every locator you commit was probed live during
    this generation.
 5. Prefer composing existing library keywords in the resource layer; flag to
-   the user anything that genuinely requires new Python code.
+   the user anything that genuinely requires new Python code, which goes into
+   the project's helper library (`resources/*.py`), never inline in a suite.
 6. Address the user in the language of their request (French for this team);
-   keep keyword names, locators and code in English.
+   keep locators, technical ids and code identifiers in English; business
+   keyword names follow the language the project's resources layer already
+   uses (it is the vocabulary of ONE site: match its page objects).
 
 ## Final report
 

@@ -113,8 +113,14 @@ are allowed to patch is:
   usually HERE: grep the failing locator/keyword across `resources/` and
   `variables/` to find its single definition.
 - `resources/common.resource`: global Setup/Teardown and cross-page keywords.
-- `variables/locators.py` / `variables/env_<env>.yaml`: selectors shared
-  across page objects, environment data (never credentials).
+- the Python helper libraries the page objects import (`resources/*.py`) and
+  the scripts they inject (`resources/js/`): part of the automation layer. A
+  helper that lies about what it read, ignores a case the real target has, or
+  is missing is repaired THERE (a library defect of the project), never routed
+  around in a test body; say so in the heal journal.
+- `variables/` (when the project has them: `locators.py`, `env_<env>.py` or
+  `.yaml`): selectors shared across page objects, environment data (never
+  credentials).
 
 Test bodies (`tests/robot/**`) and `specs/` stay out of bounds for a locator
 repair: a locator hardcoded in a test body is a finding requiring a separate
@@ -134,6 +140,11 @@ planner/generator change, not permission to edit the test.
    colon is required** by Robot Framework's `-v` type syntax; without it the
    value stays the literal string `Secret:<value>` and `Fill Secret` rejects
    it (learned live 2026-07-24).
+   Browser's `Fill Secret` is the exception (Browser 20.4, RF 7.4.2, measured
+   on 2026-09-17): it refuses `${password}`, and `$password` types the literal
+   `<secret>` when the variable holds a `Secret`; only `%ENV_VAR` (an
+   environment variable) works end to end, so a password typed into a web
+   form comes from the environment.
 2. **Classify the failure**, each class has its own repair:
    - **Locator drift** (element not found). Open an rf-mcp session with
      `manage_session action="init"` and explicit `libraries=[...]`: **never
@@ -217,7 +228,9 @@ rf-planner reads this journal before writing locator notes.
 5. Close every session you opened before the suite re-run: even when the
    repair fails or is abandoned.
 6. Address the user in the language of their request (French for this team);
-   keep keyword names, locators and code in English.
+   keep locators, technical ids and code identifiers in English; business
+   keyword names follow the language the project's resources layer already
+   uses (it is the vocabulary of ONE site: match its page objects).
 
 ## Final report
 
