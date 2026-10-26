@@ -145,3 +145,55 @@ class TestSpecPerimee:
 
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-v"]))
+
+
+class TestMarqueursDouteux:
+    """Une suite porte un seul marqueur, et il cite un plan specs/*.md."""
+
+    SUITE = "tests/robot/ui/web/plan.robot"
+
+    def _add_line(self, repo: Path, line: str) -> None:
+        suite = repo / self.SUITE
+        lines = suite.read_text(encoding="utf-8").splitlines(keepends=True)
+        lines.insert(2, line + "\n")
+        suite.write_text("".join(lines), encoding="utf-8")
+
+    def test_stamp_refuse_un_spec_hors_de_specs(self, tmp_path):
+        repo = make_repo(tmp_path)
+        before = (repo / self.SUITE).read_bytes()
+        assert guard.stamp(repo, self.SUITE, self.SUITE) == 1
+        assert (repo / self.SUITE).read_bytes() == before
+
+    def test_un_marqueur_qui_cite_une_suite_bloque(self, tmp_path):
+        repo = make_repo(tmp_path)
+        self._add_line(repo, "...                 Spec: tests/robot/ui/web/autre.robot (sha256:894a9ea3bb15, 2026-10-26)")
+        assert guard.check(repo) == 1
+
+    def test_un_second_marqueur_bloque_et_le_stamp_le_refuse(self, tmp_path, capsys):
+        repo = make_repo(tmp_path)
+        stamp(repo)
+        self._add_line(repo, "...                 Spec: tests/robot/ui/web/autre.robot (sha256:894a9ea3bb15, 2026-10-26)")
+        assert guard.check(repo) == 1
+        assert "2 marqueurs Spec:" in capsys.readouterr().out
+        assert guard.stamp(repo, self.SUITE, "specs/plan.md") == 1
+
+    def test_deux_marqueurs_valides_bloquent_aussi(self, tmp_path):
+        repo = make_repo(tmp_path)
+        stamp(repo)
+        digest = guard.spec_digest(repo / "specs" / "plan.md")
+        self._add_line(repo, "...                 Spec: specs/plan.md (sha256:%s, 2026-10-26)" % digest)
+        assert guard.check(repo) == 1
+
+
+class TestFinsDeLigne:
+    @pytest.mark.parametrize("newline", ["\n", "\r\n"])
+    def test_le_tampon_garde_les_fins_de_ligne_de_la_suite(self, tmp_path, newline):
+        repo = make_repo(tmp_path)
+        suite = repo / "tests/robot/ui/web/plan.robot"
+        lines = suite.read_bytes().replace(b"\r\n", b"\n").split(b"\n")
+        suite.write_bytes(newline.encode().join(lines))
+        stamp(repo)
+        stamp(repo)
+        data = suite.read_bytes()
+        crlf, lf = data.count(b"\r\n"), data.count(b"\n")
+        assert crlf == (lf if newline == "\r\n" else 0)

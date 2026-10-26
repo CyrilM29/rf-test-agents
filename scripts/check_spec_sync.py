@@ -12,6 +12,10 @@ les deux sens :
   **périmée** → exit 1 : il faut repasser par ``/rf-generate`` (ou assumer le
   changement en re-stampant), jamais éditer la suite à la main en silence ;
 * un marqueur pointant vers un plan disparu est cassé → exit 1 ;
+* une suite porte UN marqueur, qui cite un plan ``specs/*.md`` : un second
+  marqueur, ou un marqueur qui cite autre chose (une suite, par un
+  ``--stamp`` aux arguments inversés), → exit 1 ; ``--stamp`` refuse de
+  même un SPEC hors de ``specs/`` et une suite au marqueur douteux ;
 * un plan portant le marqueur ``> **Statut : PÉRIMÉE (…)**`` (posé par
   rf-planner, sur proposition de rf-healer, après un vrai changement fonctionnel) → exit 1 tant que
   rf-planner n'a pas ré-exploré le flux et retiré le marqueur ;
@@ -51,6 +55,11 @@ MARKER = re.compile(
 # fonctionnel ; retiré par rf-planner à la ré-exploration.
 STALE = re.compile(r"^>\s*\*\*Statut\s*:\s*PÉRIMÉE", re.MULTILINE)
 
+# Toute mention de provenance, bien formée ou non : MARKER ne voit que celles qui citent un plan, une autre
+# passerait sans bruit.
+ANY_MARKER = re.compile(r"Spec:\s*(?P<target>\S+)\s*\(sha256:")
+SPEC_PATH = re.compile(r"^specs/\S+\.md$")
+
 # Plans sans suite par nature : le contrat du répertoire et les feuilles de
 # route produites par le mode discovery du planner.
 _UNLINKED_OK = ("README.md", "couverture-proposee.md")
@@ -73,6 +82,18 @@ def find_markers(robot_dir: Path) -> list[tuple[Path, str, str]]:
     return found
 
 
+def marker_problems(suite: Path, text: str) -> list[str]:
+    """Ce qui ne va pas dans les marqueurs d'une suite : plus d'un, ou un qui ne cite pas un plan."""
+    targets = [match.group("target") for match in ANY_MARKER.finditer(text)]
+    problems = []
+    if len(targets) > 1:
+        problems.append("%s : %d marqueurs Spec: (%s), un seul est permis"
+                        % (suite.name, len(targets), ", ".join(targets)))
+    problems += ["%s : marqueur Spec: qui ne cite pas un plan specs/*.md : %s" % (suite.name, target)
+                 for target in targets if not SPEC_PATH.match(target)]
+    return problems
+
+
 def check(repo_root: Path) -> int:
     """Le garde : 0 = tout est en phase, 1 = suite périmée ou marqueur cassé."""
     robot_dir = repo_root / "tests" / "robot"
@@ -80,6 +101,9 @@ def check(repo_root: Path) -> int:
     markers = find_markers(robot_dir) if robot_dir.exists() else []
     problems = []
     linked_specs = set()
+    if robot_dir.exists():
+        for suite in sorted(robot_dir.rglob("*.robot")):
+            problems.extend(marker_problems(suite, suite.read_text(encoding="utf-8")))
     for suite, spec_rel, digest in markers:
         spec_path = repo_root / spec_rel
         if not spec_path.exists():
@@ -123,13 +147,21 @@ def stamp(repo_root: Path, suite_rel: str, spec_rel: str) -> int:
     APRÈS une (re)génération assumée, jamais pour masquer une dérive."""
     suite_path = repo_root / suite_rel
     spec_path = repo_root / spec_rel
+    if not SPEC_PATH.match(spec_rel.replace("\\", "/")):
+        print("[check_spec_sync] refusé : %s n'est pas un plan specs/*.md (l'ordre est SUITE SPEC)" % spec_rel)
+        return 1
     if not suite_path.exists() or not spec_path.exists():
         print("[check_spec_sync] introuvable : %s ou %s" % (suite_rel, spec_rel))
         return 1
     digest = spec_digest(spec_path)
     marker = "Spec: %s (sha256:%s, %s)" % (
         spec_rel.replace("\\", "/"), digest, datetime.date.today().isoformat())
-    text = suite_path.read_text(encoding="utf-8")
+    # Bytes in, bytes out: text mode would turn LF into CRLF on Windows.
+    text = suite_path.read_bytes().decode("utf-8")
+    doubtful = marker_problems(suite_path, text)
+    if doubtful:
+        print("[check_spec_sync] refusé, à corriger à la main d'abord : %s" % "; ".join(doubtful))
+        return 1
     if MARKER.search(text):
         text = MARKER.sub(marker, text, count=1)
     else:
@@ -147,7 +179,7 @@ def stamp(repo_root: Path, suite_rel: str, spec_rel: str) -> int:
                   "ajouter le marqueur à la main" % suite_rel)
             return 1
         text = "".join(lines)
-    suite_path.write_text(text, encoding="utf-8")
+    suite_path.write_bytes(text.encode("utf-8"))
     print("[check_spec_sync] stampé : %s ← %s" % (suite_rel, marker))
     return 0
 
