@@ -132,6 +132,47 @@ Reports correlate mission/action/run IDs, host and agent version. Report tokens
 and cost only when measured, otherwise `not_measured`. No raw credentials,
 prompts or SAP payloads in traces. Agree retention for local results.
 
+## Exhaustiveness missions: horizon and stopping rule
+
+Owned here since 2026-10-27, after a SAPFX mission (segregation of duties, a
+"closed world" proof over every RFC door of the system) where each
+counter-review legitimately found the next level: the call index, then the
+include, then the whole function group, then the callers of the doors, then
+their callers. The rule moved from 37 to 55 and back to 37 paths while the
+verdict never changed, and the last loop alone cost 3,266,941 agent tokens.
+Proving that nothing escapes, over a whole system, has no bottom: there is
+always one more level, and an honest review will find it. Any mission that
+asks for exhaustiveness (no door escapes, every path, every screen, full
+coverage, the fixed point of a call graph) follows five rules:
+
+1. **Declared horizon.** Before the first measurement the planner writes the
+   universe read, the depth followed and the forms not followed, by name. The
+   plan, the run metadata and every report state the claim relative to it
+   ("closed at horizon H"), never absolutely.
+2. **Two classes of findings.** The verifier, and the ISTQB review, classify
+   each finding and say which class it is. It REOPENS the work when it is a
+   false green, a wrong target, a weakened assertion, a claim wider than the
+   horizon, or a hole INSIDE the horizon (a door the rule counts but the scan
+   does not target is a consistency defect, not a new depth). A level BEYOND
+   the horizon does not reopen by itself: it becomes a written limit and a
+   backlog entry.
+3. **Bounded probe before reopening.** A finding beyond the horizon reopens
+   the work only if ONE read-only measurement, at an announced cost (one scan,
+   never a fixed point), shows that it changes the verdict on the measured
+   population.
+4. **Prudence becomes a sentinel.** A path counted "by prudence" because its
+   effect is unproven is preferably expressed as a sentinel of the measured
+   state that makes it inert, failing and naming the replanning if that state
+   changes. Adding it to the rule makes its callers doors in turn, and the
+   world grows with every step.
+5. **Cycle budget and convergence signal.** The plan fixes the number of
+   counter-reviews after the first green generation (two by default). Two
+   consecutive cycles that add depth without changing the verdict stop the
+   loop: the orchestrator proposes closure to the human, with the list of
+   limits, even when every finding is right. This is a stopping rule on
+   cycles, distinct from the per-review budgets above: a project that lifts
+   those budgets (discovery mode) keeps this one.
+
 ## Recovery
 
 For a non-idempotent business write or an authorized repair-file mutation,
