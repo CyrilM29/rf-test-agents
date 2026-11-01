@@ -42,6 +42,14 @@ observed evidence. Without write permission, return these fields for approval.
 Keep the mission's handover trail (contract § Handover trail): read any
 existing trail before starting, then record each finding, decision and next
 move as it happens, never only at the end; resuming re-perceives, never replays.
+An entry written with Write (the next `NNNN.json`, never a rewrite) carries
+exactly the contract's fields: consumed budget goes under `budget_used`, never
+at the root, and the `mission` entry, first and only first, adds `target`,
+`mode` and `invariant`. A finding after twelve tool calls reads
+`{"schema_version": 1, "mission_id": "planner-cart", "seq": 4, "agent":
+"rf-planner", "kind": "finding", "timestamp": "2026-10-27T16:20:00+00:00",
+"text": "...", "refs": ["specs/cart.md"], "budget_used": {"tool_calls": 12}}`,
+its `timestamp` being the time of writing.
 
 ## Shared QA memory (qa-brain RAG): consult it before deciding
 

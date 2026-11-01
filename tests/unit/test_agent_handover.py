@@ -1,5 +1,6 @@
 """Fil de reprise : lisible par un autre agent, sans rejeu ni permission implicite."""
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -110,6 +111,65 @@ def test_budget_used_is_strict(tmp_path, budget):
     open_mission(tmp_path)
     with pytest.raises(ValueError, match="budget_used"):
         handover.record(tmp_path, "mission-1", "step", "planner", "x", budget_used=budget)
+
+
+def test_budget_at_the_root_is_refused_with_its_place(tmp_path):
+    open_mission(tmp_path)
+    manual = {"schema_version": 1, "mission_id": "mission-1", "seq": 2, "agent": "istqb",
+              "kind": "step", "timestamp": "2026-10-27T16:05:00+00:00", "text": "Sources lues", "tool_calls": 8}
+    (tmp_path / "mission-1/handover/0002.json").write_text(json.dumps(manual), encoding="utf-8")
+    summary = handover.resume(tmp_path, "mission-1")
+    assert summary["state"] == "stop"
+    assert '"budget_used": {"tool_calls": 8}' in summary["reason"] and "same kind" in summary["reason"]
+
+
+def quarantine_closed_entry(root):
+    """Une cloture refusee (budget a la racine) deplacee telle quelle, comme le veut le contrat."""
+    open_mission(root)
+    refused = {"schema_version": 1, "mission_id": "mission-1", "seq": 2, "agent": "istqb",
+               "kind": "closed", "timestamp": "2026-10-27T16:48:00+00:00", "text": "Revue ecrite", "tool_calls": 61}
+    quarantine = root / "mission-1/handover-rejete"
+    quarantine.mkdir()
+    (quarantine / "0002.json").write_text(json.dumps(refused), encoding="utf-8")
+
+
+@pytest.mark.parametrize(("kind", "state", "warned"), [
+    ("closed", "closed", False),
+    ("step", "resume_after_reperception", True),
+])
+def test_corrective_entry_keeps_the_kind_it_replaces(tmp_path, kind, state, warned):
+    quarantine_closed_entry(tmp_path)
+    handover.record(tmp_path, "mission-1", kind, "orchestrator", "Entree corrective, original en quarantaine",
+                    refs=["mission-1/handover-rejete/0002.json"], budget_used={"tool_calls": 61})
+    summary = handover.resume(tmp_path, "mission-1")
+    assert summary["state"] == state
+    assert any("quarantined `closed`" in warning for warning in summary["warnings"]) is warned
+
+
+def test_a_quarantined_kind_that_was_the_defect_imposes_nothing(tmp_path):
+    open_mission(tmp_path)
+    quarantine = tmp_path / "mission-1/handover-rejete"
+    quarantine.mkdir()
+    (quarantine / "0002.json").write_text(json.dumps({"kind": "mission", "seq": 2}), encoding="utf-8")
+    handover.record(tmp_path, "mission-1", "step", "orchestrator", "Seconde mission reecrite en etape")
+    assert not handover.resume(tmp_path, "mission-1")["warnings"]
+
+
+def test_writing_agents_show_an_entry_the_schema_accepts():
+    """Un agent qui ecrit son fil avec Write y trouve un exemple que le schema accepte, budget compris."""
+    writers = []
+    for definition in sorted((Path(__file__).resolve().parents[2] / ".claude/agents").glob("*.md")):
+        text = definition.read_text(encoding="utf-8")
+        tools = re.search(r"^tools:(.*)$", text, re.MULTILINE)
+        if not tools or "Write" not in re.split(r"[\s,]+", tools.group(1)):
+            continue
+        writers.append(definition.name)
+        example = re.search(r'`(\{"schema_version": 1,.+?\})`', text, re.DOTALL)
+        assert example, f"{definition.name}: no handover entry example"
+        entry = json.loads(example.group(1).replace("\n", " "))
+        assert "budget_used" in entry, definition.name
+        handover.check_entry(entry, entry["mission_id"], entry["seq"])
+    assert writers
 
 
 def test_oversized_text_is_refused(tmp_path):

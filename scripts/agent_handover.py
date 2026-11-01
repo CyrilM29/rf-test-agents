@@ -36,6 +36,7 @@ MAX_TEXT = 4000
 MAX_REFS = 20
 MAX_ENTRIES = 9999
 TRAIL_DIR = "handover"
+REJECTED_DIR = "handover-rejete"
 LOCK_NAME = "handover.lock"
 ENTRY_NAME = re.compile(r"(\d{4})\.json")
 # Un filet, pas une preuve : il arrete les formes courantes d'un secret colle.
@@ -92,6 +93,9 @@ def check_entry(entry: object, mission: str, seq: int) -> dict:
     required = BASE_FIELDS | (MISSION_FIELDS if kind == "mission" else frozenset())
     allowed = required | OPTIONAL_FIELDS | ({"handoff"} if kind == "mission" else frozenset())
     missing, unknown = required - set(entry), set(entry) - allowed
+    if unknown & set(BUDGET_KEYS):
+        raise ValueError(f"{sorted(unknown & set(BUDGET_KEYS))} at the root: consumed budget goes under "
+                         'budget_used, as in "budget_used": {"tool_calls": 8}')
     if missing or unknown:
         raise ValueError(f"Invalid entry fields (missing {sorted(missing)}, unknown {sorted(unknown)})")
     if type(entry["schema_version"]) is not int or entry["schema_version"] != SCHEMA_VERSION:
@@ -162,10 +166,27 @@ def _load(folder: Path, mission: str) -> list[dict]:
         except (ValueError, TypeError) as error:
             raise TrailError(f"Entry {seq:04d} is invalid ({error}): quarantine it by hand, "
                              "never edit it in place (original byte for byte to "
-                             f"../handover-rejete/{seq:04d}.json, a corrective step entry at the "
-                             "same number citing its sha256); the trail is left untouched") from error
+                             f"../{REJECTED_DIR}/{seq:04d}.json, a corrective entry of the same kind "
+                             "at the same number citing its sha256); the trail is left untouched") from error
         trail.append(entry)
     return trail
+
+
+def kind_drifts(root: Path, mission: str, trail: list[dict]) -> list[str]:
+    """Une entree corrective garde la nature de l'entree mise en quarantaine a son numero."""
+    quarantine = confined_path(root, identifier(mission)) / REJECTED_DIR
+    drifts = []
+    for entry in trail:
+        try:
+            original = json.loads((quarantine / f"{entry['seq']:04d}.json").read_text(encoding="utf-8-sig"))
+        except (OSError, ValueError):
+            continue
+        kind = original.get("kind") if isinstance(original, dict) else None
+        # Une nature qui etait elle-meme le defaut (inconnue, mission hors de la tete) ne s'impose pas.
+        if kind in KINDS and (kind == "mission") == (entry["seq"] == 1) and kind != entry["kind"]:
+            drifts.append(f"Entry {entry['seq']:04d} is a `{entry['kind']}` correcting a quarantined "
+                          f"`{kind}`: a corrective entry keeps the kind of the entry it replaces")
+    return drifts
 
 
 def read_trail(root: Path, mission: str) -> list[dict]:
@@ -249,6 +270,7 @@ def resume(root: Path, mission: str, workspace: Path | None = None) -> dict:
     except TrailError as error:
         summary.update(state="stop", reason=str(error))
         return summary
+    summary["warnings"] += kind_drifts(root, mission, trail)
     head = trail[0] if trail else {}
     for key in ("target", "mode", "invariant", "handoff"):
         summary[key] = head.get(key)

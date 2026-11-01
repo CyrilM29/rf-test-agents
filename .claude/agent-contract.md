@@ -215,16 +215,30 @@ committed: `results/agent_runs/<mission>/handover/NNNN.json`.
 - Without a shell: Glob the folder, then Write the NEXT number, zero-padded to
   four digits, as a new file. Never rewrite an existing entry. The caller of
   an agent without a shell runs `resume` at hand-back, so a malformed entry is
-  caught while its author can still be asked.
+  caught while its author can still be asked. An entry carries these fields
+  and no others; consumed budget goes under `budget_used` (keys `tool_calls`,
+  `attempts`, `seconds`), never at the root, and the `mission` entry adds
+  `target`, `mode` and `invariant`:
   `{"schema_version": 1, "mission_id": "<mission>", "seq": 3, "agent": "<role>",
-  "kind": "finding", "timestamp": "<ISO date>", "text": "...", "refs": [...]}`
+  "kind": "finding", "timestamp": "<ISO date>", "text": "...", "refs": [...],
+  "budget_used": {"tool_calls": 12}}`
 - An entry the schema refuses is never edited in place. Move the original
   byte for byte to `results/agent_runs/<mission>/handover-rejete/NNNN.json`,
-  write at the SAME number a corrective `step` entry (agent: the corrector)
-  that restates its content correctly and cites the quarantined file with its
-  sha256, then run `resume` again: the numbering stays contiguous and the
-  rejected bytes are kept (hardened on 2026-10-18, after an entry corrected in
-  place in a SAPFX mission).
+  write at the SAME number a corrective entry of the SAME kind (agent: the
+  corrector) that restates its content and fields correctly and cites the
+  quarantined file with its sha256, then run `resume` again: the numbering
+  stays contiguous and the rejected bytes are kept (hardened on 2026-10-18,
+  after an entry corrected in place in a SAPFX mission). The kind is kept
+  because it carries meaning: a refused 0001 stays a `mission` (nothing else
+  may come first), a refused `closed` stays `closed` (a `step` there reopens
+  a finished mission), a `decision` keeps its `resolves`. Only when the kind
+  itself was the defect does the corrective entry take the kind the entry
+  should have had (SAPFX, 2026-10-27: the orchestrator had to keep the
+  original kind in two trails, against the former `step` wording). Entries
+  refused because the trail was already `closed` get no corrective entry: they
+  stay quarantined and their content goes, restated, to a new mission id that
+  cites the closed trail in its `refs`. `resume` warns when a corrective entry
+  changes the kind of a quarantined one.
 - Kinds: `mission` first and only first (adds `target`, `mode`, `invariant`,
   optional `handoff` sidecar path), then `step`, `finding`, `decision`,
   `question`, `next`, `blocked`, and a terminal `closed`.
