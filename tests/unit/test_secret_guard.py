@@ -81,3 +81,24 @@ def test_the_hook_denies_end_to_end_with_the_reason_on_stderr():
                          capture_output=True, env=environ, check=False)
     assert run.returncode == 2
     assert "APP_API_KEY" in run.stderr and KEY not in run.stderr + run.stdout
+
+
+def test_the_guard_reads_a_user_level_secret_the_host_does_not_carry(monkeypatch):
+    """Windows gives a new user variable only to the processes started after it: a host started before the
+    owner set it hands an environment without it, and the guard would be inert."""
+    monkeypatch.setattr(permissions, "user_secret_variables", lambda: {"LAB_API_KEY": KEY})
+    assert permissions.host_environment({"PATH": "x"})["LAB_API_KEY"] == KEY
+    assert permissions.host_environment({"LAB_API_KEY": "the host's own value"})["LAB_API_KEY"] == \
+        "the host's own value"
+    assert permissions.host_environment({"LAB_API_KEY": ""})["LAB_API_KEY"] == KEY
+
+
+def test_the_user_level_reading_keeps_only_secret_names(monkeypatch):
+    if permissions.sys.platform != "win32":
+        assert permissions.user_secret_variables() == {}
+        return
+    names = set(permissions.user_secret_variables())
+    assert all(name in permissions.SECRET_ENVIRONMENT_VARIABLES or permissions.SECRET_NAME.search(name)
+               for name in names)
+    monkeypatch.setattr(permissions.sys, "platform", "linux")
+    assert permissions.user_secret_variables() == {}

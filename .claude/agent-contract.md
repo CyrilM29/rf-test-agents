@@ -60,7 +60,11 @@ value of a declared secret (`SECRET_ENVIRONMENT_VARIABLES`, set by each
 vertical) or of any environment variable whose name ends in `PASSWORD`,
 `PASSWD`, `API_KEY`, `SECRET` or `TOKEN`, from 16 characters on: a shorter
 value (a lab password equal to its login) would match ordinary text and stays
-unguarded. The guard cannot unwrite a call the host already recorded.
+unguarded. The guard cannot unwrite a call the host already recorded. Windows
+gives a new user variable only to the processes started after it, so a host
+started before the owner set one does not pass it: the hook then reads the
+declared and secret-named variables at user level (`HKCU\Environment`), and
+a vertical's server may load its declared names the same way.
 
 One rf-mcp server process runs every session in ONE Robot Framework context:
 the test and global variables a mission leaves stay visible to the next one,

@@ -162,6 +162,43 @@ def _strings(value: object):
             yield from _strings(item)
 
 
+def host_environment(environ: Mapping[str, str] | None = None) -> dict:
+    """L'environnement de l'hote, complete par les secrets UTILISATEUR de Windows qu'il ne porte pas.
+
+    Windows ne donne une variable utilisateur qu'aux processus lances apres
+    elle : un hote demarre avant que le proprietaire la pose ne la transmet pas,
+    et le garde serait inerte sans cette lecture.
+    """
+    environ = dict(os.environ if environ is None else environ)
+    for name, value in user_secret_variables().items():
+        if not environ.get(name):
+            environ[name] = value
+    return environ
+
+
+def user_secret_variables() -> dict:
+    """Les variables utilisateur de Windows (``HKCU\\Environment``) declarees ou au nom de secret."""
+    if sys.platform != "win32":
+        return {}
+    try:
+        import winreg
+
+        found = {}
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as key:
+            index = 0
+            while True:
+                try:
+                    name, value, _kind = winreg.EnumValue(key, index)
+                except OSError:
+                    break
+                index += 1
+                if isinstance(value, str) and (name in SECRET_ENVIRONMENT_VARIABLES or SECRET_NAME.search(name)):
+                    found[name] = value
+        return found
+    except OSError:
+        return {}
+
+
 def decision(payload: object, *, read_only: bool = False, policy: str = "confirm",
              environ: Mapping[str, str] | None = None) -> dict:
     """Ne jamais emettre allow : conserver les permissions de base de l'hote."""
@@ -181,7 +218,7 @@ def decision(payload: object, *, read_only: bool = False, policy: str = "confirm
             f"tool_input: {type(arguments).__name__}, "
             f"payload keys: {sorted(k for k in payload if isinstance(k, str))})."
         ))
-    secret = carried_secret(arguments, os.environ if environ is None else environ)
+    secret = carried_secret(arguments, host_environment() if environ is None else environ)
     if secret:
         return response("deny", (
             f"This call carries the value of {secret}, a secret of the environment: pass it by "
