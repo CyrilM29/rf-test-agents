@@ -38,6 +38,38 @@ Never change hooks, transports, approval rules or delegation to bypass denial.
 Disabled hooks, automatic approvals, missing scripts and host failures can
 invalidate enforcement. Stop sensitive actions until the host is qualified.
 
+### Secrets: by name, never by value
+
+Owned here since 2026-11-19, after an ODOOFX mission where a lab's API key
+reached the workstation's captures: the orchestrator wrote it into the
+agents' prompts, and the agents passed it as an rf-mcp step argument. An agent
+never receives the value of a secret. The value lives in the environment: set
+by the owner on the workstation, passed to the rf-mcp server by the project's
+MCP files, read by a command from the shell's environment
+(`-v "PASSWORD: Secret:$NAME"`). In an rf-mcp step it is written by name,
+directly in the argument (`%{NAME}`, `%NAME` for Browser's `Fill Secret`):
+Robot Framework resolves it and rf-mcp never echoes it, while a value assigned
+to a variable (`set_variables`, `assign_to`) comes back in every answer that
+changes it, then in the traces. A prompt, a plan, a trail entry, a step, a
+command or a file names the variable, never the value; a variable missing
+from the environment stops the mission as `blocked`, never a request for its
+value.
+
+The permission hook refuses, under every policy, a call that carries the
+value of a declared secret (`SECRET_ENVIRONMENT_VARIABLES`, set by each
+vertical) or of any environment variable whose name ends in `PASSWORD`,
+`PASSWD`, `API_KEY`, `SECRET` or `TOKEN`, from 16 characters on: a shorter
+value (a lab password equal to its login) would match ordinary text and stays
+unguarded. The guard cannot unwrite a call the host already recorded.
+
+One rf-mcp server process runs every session in ONE Robot Framework context:
+the test and global variables a mission leaves stay visible to the next one,
+and no `manage_session` action removes them (measured on rf-mcp 0.36). A
+mission starts on a freshly started server, or on one a vertical's state tool
+proves empty, and its report names the variables it leaves.
+`tests/unit/test_secret_guard.py` and `tests/unit/test_rfmcp_shared_context.py`
+hold the guard and both rf-mcp facts.
+
 ## Handoff
 
 Planner produces an authorized `<spec>.handoff.json` sidecar. Generator,
