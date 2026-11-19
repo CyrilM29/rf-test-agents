@@ -89,7 +89,9 @@ before tagging: packages, agent definitions, generated targets, changelog.
 
 ## Roles and verdicts
 
-- Planner: observe, prioritize, prove target, define invariant and reversibility.
+- Planner: review the test basis before the first session (§ Test basis
+  review), then observe, prioritize, prove target, define invariant and
+  reversibility.
   Only an authorized planner applies stale-spec markers or changes the plan.
 - Generator: verify steps live, preserve invariant, report divergences and
   request independent verifier review. A changed invariant requires replanning.
@@ -99,7 +101,8 @@ before tagging: packages, agent definitions, generated targets, changelog.
 - ISTQB: design mode propagates invariant and evidence into cases/replay,
   keeping unsupported requirements open. Review mode audits a generated suite
   for test design (traceability, partitions and boundaries, assertion strength,
-  maintainability, independence) and writes a dated report under
+  maintainability, independence, and the validity of the plan's test basis)
+  and writes a dated report under
   `specs/istqb/revues/`; it edits nothing else and runs after the verifier.
   No live execution in either mode. Review verdicts (`approved`,
   `approved_with_recommendations`, `changes_requested`, `not_reviewable`) stay
@@ -138,8 +141,9 @@ Owned here since 2026-10-27, after a SAPFX mission (segregation of duties, a
 "closed world" proof over every RFC door of the system) where each
 counter-review legitimately found the next level: the call index, then the
 include, then the whole function group, then the callers of the doors, then
-their callers. The rule moved from 37 to 55 and back to 37 paths while the
-verdict never changed, and the last loop alone cost 3,266,941 agent tokens.
+their callers. The rule changed shape at every pass (37, 55, then 37 bank
+paths, the last with a different content) while the verdict never changed,
+and the last loop alone cost 3,266,941 agent tokens.
 Proving that nothing escapes, over a whole system, has no bottom: there is
 always one more level, and an honest review will find it. Any mission that
 asks for exhaustiveness (no door escapes, every path, every screen, full
@@ -172,6 +176,58 @@ coverage, the fixed point of a call graph) follows five rules:
    limits, even when every finding is right. This is a stopping rule on
    cycles, distinct from the per-review budgets above: a project that lifts
    those budgets (discovery mode) keeps this one.
+
+## Test basis review: the question before the answer
+
+Owned here since 2026-11-05, after the same SAPFX mission. Its requirement,
+taken as given from a test recommendation, read "the same person must not be
+able to create a business partner AND change its bank details". Four days,
+eight generations, six independent verifications and three ISTQB reviews
+proved it on the target; none of them asked whether the rule was right. It was
+not the audit's rule: in the standard product, creating a supplier and
+entering its bank details are one object and one audit function, and the toxic
+combination opposes maintaining the supplier to paying it or posting its
+invoice, which the target could not even carry (no accounting). The mission's
+own measurements said so (the separation existed only after a configuration
+the test wrote; the system filed the bank entry of a partner being created
+under creation) and were read as more doors to count. Everything was verified,
+nothing was validated: the absence-of-defects fallacy of the ISTQB syllabus.
+
+The test basis (request, user story, recommendation, ticket, BDD scenario,
+existing suite) is a work product to review, statically, before any test is
+designed. Its business premises are hypotheses, exactly like its technical
+names. Four rules:
+
+1. **Review before the first session.** The planner restates the
+   requirement as the risk it protects (what goes wrong, for whom, through
+   which gesture) and confronts its BUSINESS premise, not only its names, with
+   the domain's standard practice: which function or control the domain uses,
+   which combination or failure is the real risk, which mechanism the product
+   provides for it. A premise is sourced (a cited reference, the domain's
+   documented practice, or a human decision), never inherited from the
+   request's wording. "Preserve the intent" applies to an intent that
+   survived this review.
+2. **A verdict in the plan.** The plan opens with `## Revue de la base de
+   test` and one verdict: `confirmed` (source named), `reframed` (the right
+   question, which a human approves before it is explored),
+   `not_testable_here` (the right question needs what the target does not
+   carry: say so, and explore a reframed question only with approval) or
+   `doubtful` (stop and ask). No exploration, generation or review is built
+   on a `doubtful` basis or on an unapproved `reframed` one.
+3. **Signals that reopen the basis**, wherever they appear (planning,
+   generation, review): the system puts both halves of a rule under one
+   object, function or activity; the rule exists only after a configuration
+   the test writes; a single permission or condition satisfies both sides of
+   the rule; the half of the risk that matters is absent from the target; a
+   measurement keeps contradicting the premise and gets counted as one more
+   case. The finding goes to the planner and the human, never into a larger
+   rule.
+4. **Reviews check the plan against the domain, not only the suite against
+   the plan.** The ISTQB review has a validity axis (is the basis reviewed and
+   sourced, does the plan answer the question the domain asks); a premise that
+   contradicts standard practice is a blocking finding routed to the planner,
+   and the review's verdict is `changes_requested`. The verifier reports such
+   a premise when it sees one, as outside its lane.
 
 ## Recovery
 

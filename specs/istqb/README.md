@@ -32,8 +32,9 @@ Un rapport porte : l'objet revu, l'invariant propagé du sidecar, le verdict
 (`approved`, `approved_with_recommendations`, `changes_requested`,
 `not_reviewable`, distincts de ceux du vérificateur), la couverture du plan par
 les suites, les constats numérotés `F<n>` par sévérité (Bloquant, Recommandé,
-Remarque) sur six axes (traçabilité, conception des cas, force des assertions,
-maintenabilité, indépendance et sûreté, honnêteté de la cible et du canal), les
+Remarque) sur sept axes (traçabilité, conception des cas, force des assertions,
+maintenabilité, indépendance et sûreté, honnêteté de la cible et du canal,
+validité de la base de test du plan depuis le 2026-11-05), les
 cas de test à ajouter, et, dès la deuxième revue, le suivi des constats
 précédents. Une nouvelle revue du même sujet MET À JOUR le fichier : les
 numéros de constats restent stables, aucun constat levé n'est effacé.

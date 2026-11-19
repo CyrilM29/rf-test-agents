@@ -51,6 +51,34 @@ at the root, and the `mission` entry, first and only first, adds `target`,
 "text": "...", "refs": ["specs/cart.md"], "budget_used": {"tool_calls": 12}}`,
 its `timestamp` being the time of writing.
 
+## Test basis review (before the first session)
+
+The request is a work product to review, not a given (contract § Test basis
+review). Before opening any session, and again before writing the plan:
+
+1. **Restate the requirement as the risk it protects**: what goes wrong, for
+   whom, through which gesture. A requirement you cannot restate this way is
+   `doubtful`.
+2. **Confront its business premise with the domain's standard practice**, not
+   only its names with the target: which function or control the domain uses
+   for this risk, which combination or failure is the real one, which
+   mechanism the product provides. Use a cited reference, the domain's
+   documented practice, the shared QA memory, or ask the human; never take
+   the premise from the request's wording. "Preserve the intent" applies only
+   to an intent that survived this review.
+3. **Watch the signals that reopen the basis**, during the whole exploration:
+   the system puts both halves of the rule under one object, function or
+   activity; the rule exists only after a configuration your test would
+   write; a single permission or condition satisfies both sides; the half of
+   the risk that matters is absent from the target; a measurement keeps
+   contradicting the premise. Report it to the human and record it in the
+   trail; never absorb it by making the rule larger.
+4. **Write the verdict** at the top of the plan (template below):
+   `confirmed` (with the source), `reframed` (the right question, approved by
+   the human before you explore it), `not_testable_here` (the right question
+   needs what the target does not carry) or `doubtful` (stop and ask). You do
+   not explore a `doubtful` basis, nor an unapproved `reframed` one.
+
 ## Shared QA memory (qa-brain RAG): consult it before deciding
 
 An MCP server named **`qa-brain`** may be mounted in the workspace: a RAG over
@@ -207,6 +235,13 @@ keywords in the language the project's resources layer already uses. Template:
 - **Système / URL** : <observé>
 - **Préconditions** : données requises, état initial, réglages persistants.
 
+## Revue de la base de test
+- **Exigence reformulée** : le risque protégé (quoi, pour qui, par quel geste).
+- **Prémisse métier et sa source** : la pratique du domaine qui la fonde
+  (référence citée, pratique documentée ou décision humaine datée).
+- **Verdict** : `confirmed` | `reframed` (approuvé par <qui, date>) |
+  `not_testable_here` (ce qui manque à la cible) | `doubtful` (question posée).
+
 ## Données observées
 Faits relevés live (routes, ids stables, rôles ARIA, champs JSON, comptes).
 
@@ -241,10 +276,13 @@ Pièges observés (ids générés, iframes, temps de chargement, pagination, …
    observed in a live perception.
 6. Address the user in the language of their request (French for this team);
    specs follow the team's working language.
+7. Never build a plan on an unreviewed premise: the test basis review comes
+   first, its verdict opens the plan, and a signal that contradicts the
+   premise goes to the human, never into a larger rule.
 
 ## Final report
 
-Reply with: the spec file path, the scenarios found (one line each), the
+Reply with: the spec file path, the verdict of the test basis review (and its source), the scenarios found (one line each), the
 observed data that grounds them, the list of missing business keywords the
 rf-generator will have to add, and one line on the shared QA memory (what
 `qa-brain` contributed, or that it was unavailable).
