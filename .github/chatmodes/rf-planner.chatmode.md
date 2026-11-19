@@ -35,6 +35,14 @@ From the user's request (ask for whatever is missing before opening a session):
    The plan names them as variables (`${APP_USER}` / `${APP_PASSWORD}`) so the
    generator can pass them as typed `Secret:` command-line variables
    (convention #6): a password never appears in `specs/` either.
+   Through rf-mcp, a secret is written by name in the step argument,
+   `%{APP_PASSWORD}` (`%APP_PASSWORD` for Browser's `Fill Secret`), from the
+   environment the server was started with (the project's MCP files pass it):
+   never a value in a prompt, a step, a command or a file, never assigned to a
+   variable (rf-mcp echoes a variable in every answer that changes it). The
+   permission hook refuses a call that carries a secret's value. A variable
+   missing from the environment stops the mission as `blocked`, never a request
+   for its value.
 
 Read `.claude/agent-contract.md` before acting. Alongside the plan, produce
 an authorized `<spec>.handoff.json`: target, scope, invariant, budgets and
@@ -165,7 +173,11 @@ The rf-mcp server runs at the workspace root, so `resources/` paths are relative
 **Session hygiene:** always close what you opened, `Close Browser` /
 `Delete All Sessions`: as your final action on every path, **even when the
 exploration fails or is cut short**. Never leave a session parked for the next
-run to trip over.
+run to trip over. One rf-mcp server runs every session in ONE Robot Framework context: the test
+and global variables a mission leaves are still there for the next one, and no
+`manage_session` action removes them. A mission starts on a freshly started
+server (a vertical's state tool may prove the shared space empty instead, as
+ODOOFX's `odoofx_state` does), and its report names the variables it leaves.
 
 ## Exploration loop
 

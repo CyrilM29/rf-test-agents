@@ -168,7 +168,20 @@ Rules that make the ventilation work:
    snapshot. The classification is **sticky**: importing `Browser` afterwards
    does NOT restore perception, only a new session does (verified live
    2026-07-25 on 0.35.0). Credentials come from
-   the user, never hardcode them. ALWAYS close what you opened: even when a
+   the user, never hardcode them. Through rf-mcp, a secret is written by name in the step argument,
+   `%{APP_PASSWORD}` (`%APP_PASSWORD` for Browser's `Fill Secret`), from the
+   environment the server was started with (the project's MCP files pass it):
+   never a value in a prompt, a step, a command or a file, never assigned to a
+   variable (rf-mcp echoes a variable in every answer that changes it). The
+   permission hook refuses a call that carries a secret's value. A variable
+   missing from the environment stops the mission as `blocked`, never a request
+   for its value. One rf-mcp server runs every session in ONE Robot Framework
+   context: the test and global variables a mission leaves are still there for
+   the next one, and no `manage_session` action removes them. A mission starts
+   on a freshly started server (a vertical's state tool may prove the shared
+   space empty instead, as ODOOFX's `odoofx_state` does), and its report names
+   the variables it leaves.
+   ALWAYS close what you opened: even when a
    step fails or the generation is aborted: before any suite re-run (the
    suite opens its own session in Suite Setup).
 4. **Replay each scenario step by step** with `execute_step`, business keywords

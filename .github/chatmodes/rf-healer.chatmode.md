@@ -155,7 +155,16 @@ planner/generator change, not permission to edit the test.
    on 2026-09-17): it refuses `${password}`, and `$password` types the literal
    `<secret>` when the variable holds a `Secret`; only `%ENV_VAR` (an
    environment variable) works end to end, so a password typed into a web
-   form comes from the environment.
+   form comes from the environment. For a command line too, the value comes
+   from the shell's environment (`-v "APP_PASSWORD: Secret:$APP_PASSWORD"`),
+   never typed. Through rf-mcp, a secret is written by name in the step argument,
+   `%{APP_PASSWORD}` (`%APP_PASSWORD` for Browser's `Fill Secret`), from the
+   environment the server was started with (the project's MCP files pass it):
+   never a value in a prompt, a step, a command or a file, never assigned to a
+   variable (rf-mcp echoes a variable in every answer that changes it). The
+   permission hook refuses a call that carries a secret's value. A variable
+   missing from the environment stops the mission as `blocked`, never a request
+   for its value.
 2. **Classify the failure**, each class has its own repair:
    - **Locator drift** (element not found). Open an rf-mcp session with
      `manage_session action="init"` and explicit `libraries=[...]`: **never
@@ -237,7 +246,12 @@ rf-planner reads this journal before writing locator notes.
 4. Never weaken an assertion, delete a failing step, or lower gates to get to
    green: a test that no longer proves anything is worse than a red one.
 5. Close every session you opened before the suite re-run: even when the
-   repair fails or is abandoned.
+   repair fails or is abandoned. One rf-mcp server runs every session in ONE Robot Framework context: the
+   test and global variables a mission leaves are still there for the next one,
+   and no `manage_session` action removes them. A mission starts on a freshly
+   started server (a vertical's state tool may prove the shared space empty
+   instead, as ODOOFX's `odoofx_state` does), and its report names the
+   variables it leaves.
 6. Address the user in the language of their request (French for this team);
    keep locators, technical ids and code identifiers in English; business
    keyword names follow the language the project's resources layer already

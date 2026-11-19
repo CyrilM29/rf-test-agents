@@ -20,6 +20,12 @@ sur ``confirm`` : le repli est la confirmation, jamais l'autonomie.
 Seul un humain change les regles d'approbation : toucher le fichier de
 politique, les reglages des hotes ou les deux scripts qui les appliquent, ou
 invoquer ``/autonomie``, demande confirmation sous TOUTE politique.
+
+Un appel qui porte la VALEUR d'un secret de l'environnement (variable declaree
+par le projet, ou dont le nom dit un secret) est refuse sous toute politique,
+lecture comprise : la valeur ne part ni vers un sous-agent, ni vers rf-mcp, ni
+dans un fichier ou une commande. Le garde ne retire pas l'appel deja ecrit dans
+la transcription de l'hote.
 """
 from __future__ import annotations
 
@@ -114,8 +120,50 @@ RAW_INPUT_TOOLS = frozenset({"apply_patch"})
 PATCH_ENVELOPE = "*** Begin Patch"
 SAFE_TOOL_NAME = re.compile(r"[\w./:-]{1,64}")
 
+# Secrets (pratique venue d'ODOOFX-238, 2026-11-19) : une etape rf-mcp lit un
+# secret par son nom, %{NOM}, dans l'environnement du serveur, et un agent ne
+# recoit jamais sa valeur. Une verticale declare ici les noms de ses secrets
+# (ODOOFX : ODOOFX_PASSWORD, ODOOFX_API_KEY) ; toute variable dont le nom dit un
+# secret est gardee aussi. Plus courte, une valeur (un mot de passe de labo egal
+# a l'identifiant) se confondrait avec le reste de l'appel.
+SECRET_ENVIRONMENT_VARIABLES = ()
+SECRET_NAME = re.compile(r"(?:PASSWORD|PASSWD|API_KEY|SECRET|TOKEN)$", re.IGNORECASE)
+MIN_GUARDED_SECRET_LENGTH = 16
 
-def decision(payload: object, *, read_only: bool = False, policy: str = "confirm") -> dict:
+
+def guarded_secrets(environ: Mapping[str, str]) -> dict:
+    """Les secrets de l'environnement assez longs pour etre distingues, par nom."""
+    return {name: value for name, value in environ.items()
+            if (name in SECRET_ENVIRONMENT_VARIABLES or SECRET_NAME.search(name))
+            and isinstance(value, str) and len(value) >= MIN_GUARDED_SECRET_LENGTH}
+
+
+def carried_secret(arguments: object, environ: Mapping[str, str]) -> str | None:
+    """Le nom du secret dont l'appel porte la valeur, jamais la valeur."""
+    guarded = guarded_secrets(environ)
+    if not guarded:
+        return None
+    for text in _strings(arguments):
+        for name, value in guarded.items():
+            if value in text:
+                return name
+    return None
+
+
+def _strings(value: object):
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, Mapping):
+        for key, item in value.items():
+            yield from _strings(key)
+            yield from _strings(item)
+    elif isinstance(value, (list, tuple)):
+        for item in value:
+            yield from _strings(item)
+
+
+def decision(payload: object, *, read_only: bool = False, policy: str = "confirm",
+             environ: Mapping[str, str] | None = None) -> dict:
     """Ne jamais emettre allow : conserver les permissions de base de l'hote."""
     if not isinstance(payload, dict):
         return response("deny", "Invalid hook input.")
@@ -132,6 +180,13 @@ def decision(payload: object, *, read_only: bool = False, policy: str = "confirm
             f"Missing tool name or structured arguments (tool_name: {named}, "
             f"tool_input: {type(arguments).__name__}, "
             f"payload keys: {sorted(k for k in payload if isinstance(k, str))})."
+        ))
+    secret = carried_secret(arguments, os.environ if environ is None else environ)
+    if secret:
+        return response("deny", (
+            f"This call carries the value of {secret}, a secret of the environment: pass it by "
+            f"name (%{{{secret}}} in an rf-mcp step, the environment of a command), never written "
+            "in a prompt, a step, a command or a file."
         ))
     paths = [arguments[key] for key in ("file_path", "filePath") if key in arguments]
     if any(not isinstance(path, str) for path in paths):
