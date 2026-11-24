@@ -153,7 +153,12 @@ them from strict fields: `failure_class`, `target_matches`,
 `new_baselines`, `evidence_checked`, `budget_exhausted`, `unknown_write_outcome`.
 Flags are booleans, counts non-negative integers. This validates SUPPLIED
 facts, not their truth. Verifier outcomes remain separate: `verified`,
-`rejected`, `needs_human`, `not_verified`. Artifact review is not a live run.
+`rejected`, `needs_human`, `not_verified`. Artifact review is not a live run:
+`verified` requires the claim's live run on its real target, cited and green
+(run, date, result); without it the outcome is at most `not_verified`, however
+sound the artifacts. A skip is not a pass: a skipped or unplayed live proof is
+reported as missing, and the cause of a skip is measured in the process that
+ran it before it is believed (rule of the user, 2026-11-24, SAPFX scenario 223).
 Use project-local RobotCode for suite selection and result inspection when it is
 installed, otherwise the Robot result API (`robot.api.ExecutionResult`); do not
 interpret raw execution XML manually or shrink the suite's resolution context.
