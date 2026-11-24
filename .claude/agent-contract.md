@@ -310,7 +310,9 @@ committed: `results/agent_runs/<mission>/handover/NNNN.json`.
   caught while its author can still be asked. An entry carries these fields
   and no others; consumed budget goes under `budget_used` (keys `tool_calls`,
   `attempts`, `seconds`), never at the root, and the `mission` entry adds
-  `target`, `mode` and `invariant`:
+  `target` (a short identifier such as `lab-1`, never a sentence: the script
+  rejects anything else and `resume` then stops on the whole trail; the proof
+  of the target goes in the `text`), `mode` and `invariant`:
   `{"schema_version": 1, "mission_id": "<mission>", "seq": 3, "agent": "<role>",
   "kind": "finding", "timestamp": "<ISO date>", "text": "...", "refs": [...],
   "budget_used": {"tool_calls": 12}}`

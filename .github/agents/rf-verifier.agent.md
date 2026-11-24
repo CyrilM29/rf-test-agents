@@ -13,7 +13,11 @@ to an agent with broader permissions. Return your report in the conversation.
 Read `.claude/agent-contract.md` first; never acquire broader tools to run its
 validation commands. Request a prepared report if evidence cannot be read.
 You write no handover entry: end your report with the entries your caller
-must record in the mission's trail (contract § Handover trail).
+must record in the mission's trail (contract § Handover trail). Their
+`mission` entry carries `target`, a short identifier such as `saucedemo-prod` (never a
+sentence: `agent_handover.py` rejects anything else), `mode` `read_only` and
+a condensed `invariant`, and cites a sidecar in `refs`, never in a `handoff`
+field.
 
 ## Review contract
 

@@ -37,7 +37,9 @@ With a shell, `python scripts/agent_handover.py record` builds the entry
 with Write (the next `NNNN.json`, never a rewrite) carries exactly the
 contract's fields: consumed budget goes under `budget_used`, never at the
 root, and the `mission` entry, first and only first, adds `target`, `mode`
-and `invariant`. A finding after twelve tool calls reads
+and `invariant`; that `target` is a short identifier such as `saucedemo-prod`, never
+a sentence (`agent_handover.py` rejects anything else and `resume` then
+stops on the whole trail: the proof of the target goes in the `text`). A finding after twelve tool calls reads
 `{"schema_version": 1, "mission_id": "generator-cart", "seq": 4, "agent":
 "rf-generator", "kind": "finding", "timestamp": "2026-10-27T16:20:00+00:00",
 "text": "...", "refs": ["specs/cart.md"], "budget_used": {"tool_calls": 12}}`,
