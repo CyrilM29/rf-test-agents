@@ -3,6 +3,7 @@
 One line per entry; open an entry only if its description is relevant.
 Rules: [README.md](README.md).
 
+- [Agent sans shell et processus par rf-mcp](agent-sans-shell-processus-par-rf-mcp.md) : 2026-11-27, un agent sans shell a lance `git show` par un `Evaluate` dans rf-mcp ; depuis le 2026-11-30, le hook refuse tout appel rf-mcp qui lancerait un processus
 - [Phases importantes et options de git](phases-importantes-options-de-git.md) : 2026-11-26, `git --no-pager push` et `git -c a=b commit` passaient sans question en politique autonome ; motif corrige a la source avec dix contre-epreuves, puis recopie dans les verticales
 - [Empreintes sur les octets et fins de ligne](empreintes-sur-les-octets-et-fins-de-ligne.md) : 2026-10-22, un plan signe en LF puis extrait en CRLF fait declarer son sidecar illisible ; chaque depot qui garde des sidecars fige LF (`.gitattributes`) ; ne jamais supprimer un fichier `skip-worktree` pour le re-extraire
 - [Hook et apply_patch sous la Copilot CLI](hook-copilot-cli-apply-patch-texte-brut.md) : 2026-10-03, l'hote traduit l'appel au format Claude, renomme l'outil et passe le texte brut du patch ; le patch se reconnait a son enveloppe `*** Begin Patch`, pas a son nom ; un refus nomme la forme recue sur stderr ; ce hook en `.*` se modifie en une seule ecriture

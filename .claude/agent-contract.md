@@ -66,6 +66,17 @@ started before the owner set one does not pass it: the hook then reads the
 declared and secret-named variables at user level (`HKCU\Environment`), and
 a vertical's server may load its declared names the same way.
 
+rf-mcp runs Robot Framework steps against the target, never a process. The
+permission hook also denies, under every policy, an rf-mcp call that would
+start one: a process keyword (`Run Process`, `Start Process`, OperatingSystem
+`Run` and `Run And Return Rc`), the Process library, or process code in any
+field of the call (`subprocess`, `os.system` and its neighbours, `git` as a
+command token). An agent without a shell never gets one through the server
+(measured in a vertical on 2026-11-27: `git show` through an `Evaluate` blocked
+the server 1800 s, twice); a process goes through the shell tool, where the
+rules above apply. It is a net of patterns, not a proof: a file the server
+imports (resource, variable file) is not read.
+
 One rf-mcp server process runs every session in ONE Robot Framework context:
 the test and global variables a mission leaves stay visible to the next one,
 and no `manage_session` action removes them (measured on rf-mcp 0.36). A

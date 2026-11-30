@@ -26,6 +26,10 @@ par le projet, ou dont le nom dit un secret) est refuse sous toute politique,
 lecture comprise : la valeur ne part ni vers un sous-agent, ni vers rf-mcp, ni
 dans un fichier ou une commande. Le garde ne retire pas l'appel deja ecrit dans
 la transcription de l'hote.
+
+Un appel rf-mcp qui lancerait un processus (shell, git, ``subprocess``) est
+refuse sous toute politique : un agent sans shell ne s'en refait pas un par le
+serveur, un processus passe par l'outil shell, ou les regles ci-dessus jouent.
 """
 from __future__ import annotations
 
@@ -136,6 +140,69 @@ SECRET_ENVIRONMENT_VARIABLES = ()
 SECRET_NAME = re.compile(r"(?:PASSWORD|PASSWD|API_KEY|SECRET|TOKEN)$", re.IGNORECASE)
 MIN_GUARDED_SECRET_LENGTH = 16
 
+# Processus par rf-mcp (venu d'une verticale, 2026-11-30). Le 2026-11-27, un
+# planner sans shell a lance `git show` par un `Evaluate` Python dans rf-mcp ;
+# le serveur est reste bloque 1800 s, deux fois. Filet par motifs, pas une
+# preuve : un fichier que rf-mcp importe (resource, variables) n'est pas lu ici.
+# Noms de keywords normalises comme Robot Framework le fait (casse, espaces et
+# soulignes ignores, prefixe de bibliotheque retire).
+PROCESS_KEYWORDS = frozenset({"runprocess", "startprocess", "run", "runandreturnrc",
+                              "runandreturnrcandoutput"})
+PROCESS_LIBRARIES = frozenset({"process"})
+# Sensible a la casse : « the OS. System » ou « unable to run process » d'une
+# description ne sont ni `os.system` ni un keyword. Une chaine entiere egale a un
+# nom de keyword de processus (argument de `Run Keyword`) se juge a part, sans
+# casse, comme Robot Framework la resout.
+PROCESS_CODE = re.compile(
+    r"""subprocess
+      | (?:\bos|['"]os['"]\s*\))\s*\.\s*(?:system|popen|exec\w*|spawn\w*|posix_spawn\w*|startfile|fork\w*)\b
+      | \bpty\s*\.\s*spawn\b
+      | ^\s*git(?:\.exe)?(?:\s|$) | ['"]git(?:\.exe)?['"]
+    """,
+    re.VERBOSE | re.MULTILINE,
+)
+PROCESS_KEYWORD_TEXT = re.compile(r"\b(?:Run|Start)\s+Process\b|\bRun\s+And\s+Return\s+Rc\b"
+                                  r"|\b(?:run|start)_process\b|\brun_and_return_rc\w*")
+KEYWORD_FIELDS = frozenset({"keyword"})
+LIBRARY_FIELDS = frozenset({"library_name", "libraries"})
+
+
+def process_launch(arguments: object) -> str | None:
+    """Ce qui, dans un appel rf-mcp, lancerait un processus : une categorie, jamais le texte de l'appel."""
+    for key, value in _fields(arguments):
+        if key in KEYWORD_FIELDS and isinstance(value, str) and _robot_name(value) in PROCESS_KEYWORDS:
+            return "a process keyword"
+        if key in LIBRARY_FIELDS:
+            names = value if isinstance(value, (list, tuple)) else [value]
+            if any(isinstance(item, str) and _robot_name(item) in PROCESS_LIBRARIES for item in names):
+                return "the Process library"
+    for text in _strings(arguments):
+        if (PROCESS_CODE.search(text) or PROCESS_KEYWORD_TEXT.search(text)
+                or _robot_name(text) in PROCESS_KEYWORDS - {"run"}):
+            return "a process call in the step"
+    return None
+
+
+def _fields(value: object):
+    if isinstance(value, Mapping):
+        for key, item in value.items():
+            yield key, item
+            yield from _fields(item)
+    elif isinstance(value, (list, tuple)):
+        for item in value:
+            yield from _fields(item)
+
+
+def _robot_name(name: str) -> str:
+    """Nom normalise comme Robot Framework le resout : prefixe de bibliotheque retire, casse, espaces, soulignes.
+
+    Seul un prefixe sans espace est un nom de bibliotheque : « ... after it. Start process » reste une phrase.
+    """
+    prefix, dot, last = name.strip().rpartition(".")
+    if dot and re.fullmatch(r"[\w.]+", prefix):
+        name = last
+    return name.replace(" ", "").replace("_", "").lower()
+
 
 def guarded_secrets(environ: Mapping[str, str]) -> dict:
     """Les secrets de l'environnement assez longs pour etre distingues, par nom."""
@@ -238,6 +305,13 @@ def decision(payload: object, *, read_only: bool = False, policy: str = "confirm
         return response("deny", "Conflicting host file paths.")
     if tool in READ_TOOLS or tool in READ_MCP:
         return {}
+    process = process_launch(arguments) if tool.startswith(AUTONOMOUS_MCP_PREFIXES) else None
+    if process:
+        return response("deny", (
+            f"This rf-mcp call would start a process ({process}): rf-mcp runs Robot Framework "
+            "steps against the target, never a shell, git or subprocess. A process goes through "
+            "the shell tool, where this hook's rules apply; an agent without a shell has none."
+        ))
     if read_only:
         return response("deny", "Read-only policy: execution, edits and unknown tools are denied.")
     if touches_approval_rules(tool, arguments):
