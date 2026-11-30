@@ -83,14 +83,20 @@ AUTONOMOUS_MCP_PREFIXES = ("mcp__rf-mcp__", "rf-mcp/", "mcp_rf-mcp_", "mcp_robot
 
 # Phases importantes : une commande shell qui en porte une demande toujours
 # confirmation, quelle que soit la politique. Filet par motifs, pas une preuve.
+# Les options de git placees avant le verbe se repetent (`-c a=b -c c=d`, `--no-pager`) : le motif les
+# accepte toutes, sinon `git --no-pager push` passait sans question (mesure du 2026-11-26 ; correctif
+# ecrit d'abord dans un depot hors test, remonte ici le meme jour, puis recopie dans les verticales).
 IMPORTANT_COMMAND = re.compile(
-    r"""\bgit\s+(?:-C\s+\S+\s+)?(?:commit|push|tag|reset|rebase|merge|cherry-pick|revert|clean
+    r"""\bgit(?:\s+(?:-C\s+\S+|--[\w-]+(?:=\S+)?))*\s+(?:commit|push|tag|reset|rebase|merge|cherry-pick|revert|clean
         |am|filter-branch|filter-repo|stash\s+(?:drop|clear)|branch\s+-[dD]|restore)\b
-      | \bgit\s+(?:-C\s+\S+\s+)?checkout\s+--(?:\s|$)
-      | \bgh\s+(?:pr|release|repo|issue|api|workflow|secret)\b
+      | \bgit(?:\s+(?:-C\s+\S+|--[\w-]+(?:=\S+)?))*\s+checkout\s+--(?:\s|$)
+      | \bgh\s+(?:pr|release|repo|issue|api|workflow|run|secret)\b
       | \brm\s+-\w*[rRf]
       | \b(?:Remove-Item|rmdir|Clear-Content|Stop-Process|shutdown|Restart-Computer)\b
       | \b(?:pip|pip3|uv\s+pip|npm|pnpm|yarn)\s+(?:install|uninstall|add|remove|publish)\b
+      | \bnpm\s+ci\b
+      | \buv\s+(?:add|remove|lock|sync|tool\s+install)\b
+      | \b(?:ssh|scp|sftp)\s+\S
       | \b(?:twine|wrangler|docker|netsh|schtasks|setx)\b
       | --force\b | --no-verify\b
     """,

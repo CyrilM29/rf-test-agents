@@ -3,6 +3,7 @@
 One line per entry; open an entry only if its description is relevant.
 Rules: [README.md](README.md).
 
+- [Phases importantes et options de git](phases-importantes-options-de-git.md) : 2026-11-26, `git --no-pager push` et `git -c a=b commit` passaient sans question en politique autonome ; motif corrige a la source avec dix contre-epreuves, puis recopie dans les verticales
 - [Empreintes sur les octets et fins de ligne](empreintes-sur-les-octets-et-fins-de-ligne.md) : 2026-10-22, un plan signe en LF puis extrait en CRLF fait declarer son sidecar illisible ; chaque depot qui garde des sidecars fige LF (`.gitattributes`) ; ne jamais supprimer un fichier `skip-worktree` pour le re-extraire
 - [Hook et apply_patch sous la Copilot CLI](hook-copilot-cli-apply-patch-texte-brut.md) : 2026-10-03, l'hote traduit l'appel au format Claude, renomme l'outil et passe le texte brut du patch ; le patch se reconnait a son enveloppe `*** Begin Patch`, pas a son nom ; un refus nomme la forme recue sur stderr ; ce hook en `.*` se modifie en une seule ecriture
 - [Agents versionnes, alignes a la release](agents-versionnes-alignes-a-la-release.md) : 2026-09-29, chaque definition porte `version: X.Y.Z` (version de release du depot, ici `VERSION`), exigee par le generateur, inscrite dans les cibles, epinglee par un test ; handoff schema 2 avec `producer`, schema 1 toujours valide ; a chaque release tout est aligne avant le tag ; propage le meme jour a SAPFX (0.8.2), ODOOFX (0.1.0) et RF_GenAI (VERSION 1.0.0)

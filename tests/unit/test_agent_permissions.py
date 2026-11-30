@@ -169,6 +169,9 @@ def test_cli_accepts_a_raw_patch_text_end_to_end(tool):
     ("runSubagent", {"prompt": "explore"}),
     ("Bash", {"command": "python -m robot --outputdir results/x tests/robot"}),
     ("PowerShell", {"command": "git status; git diff --stat"}),
+    # Les mêmes options devant une lecture restent du travail courant.
+    ("Bash", {"command": "git --no-pager log --oneline -3"}),
+    ("Bash", {"command": "git -c core.quotepath=off status --short"}),
 ])
 def test_autonomous_policy_returns_routine_calls_to_the_host(tool, arguments):
     assert verdict(tool, arguments, policy="autonomous") is None
@@ -181,6 +184,13 @@ def test_autonomous_policy_returns_routine_calls_to_the_host(tool, arguments):
     "git reset --hard HEAD~1", "git checkout -- specs/a.md", "gh pr create",
     "rm -rf results", "Remove-Item -Recurse x", "pip install foo",
     "pnpm publish", "docker rm a4h", "git push --force", "git commit --no-verify",
+    # Options de git avant le verbe (trou mesuré le 2026-11-26) : une option longue, ou plusieurs options
+    # courtes à valeur, ne masquent plus la phase.
+    "git --no-pager push", "git -c user.name=x -c core.x=y commit -m 'x'", "git --no-pager -c x=y tag v1",
+    "git --git-dir=.git -C repo push",
+    # Relance de CI, installations et sorties du poste qui passaient aussi.
+    "gh run rerun 12", "npm ci", "uv add requests", "uv sync", "uv tool install ruff",
+    "scp rapport.html hote:/srv/", "ssh hote ls",
 ])
 def test_autonomous_policy_still_confirms_important_phases(command):
     assert verdict("Bash", {"command": command}, policy="autonomous") == "ask"
