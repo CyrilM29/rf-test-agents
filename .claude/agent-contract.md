@@ -129,6 +129,22 @@ before tagging: packages, agent definitions, generated targets, changelog.
   review), then observe, prioritize, prove target, define invariant and
   reversibility.
   Only an authorized planner applies stale-spec markers or changes the plan.
+  One exception, the owner's decision: the orchestrator (the session that
+  delegates to the agents, not one of them) may write into the plan a decision
+  the owner took, in a dated decisions section or in a row the plan's own rule
+  requires (a data registry, for instance), never an observation, a step or a
+  changed invariant, which require replanning. It records the edit in the
+  handover trail with the decision it carries, re-signs the sidecar's evidence
+  hash with the producer unchanged, re-stamps the suite (`check_spec_sync.py
+  --stamp`) and shows that the suite then differs only by its `Spec:` line. A
+  decision that changes what a suite does still goes through the generator. A
+  verifier treats such an edit as legitimate when a trail entry names the
+  owner's decision, as a finding otherwise. The same re-signature closes a
+  generation: when the generator appends its divergences at the end of the
+  plan's divergence section, rewriting nothing above, the orchestrator
+  re-signs and names those divergences in a trail entry; a verifier checks
+  that the plan's change is a pure append. Any other change the generator
+  makes to the plan requires replanning.
 - Generator: verify steps live, preserve invariant, report divergences and
   request independent verifier review. A changed invariant requires replanning.
 - Healer: repair the authorized automation surface, never test bodies or the
