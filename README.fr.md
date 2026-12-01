@@ -109,6 +109,12 @@ explicites :
   avant re-stamp ; chaque réparation est journalisée dans
   `docs/heal-journal.md`, la mémoire des dérives que le planner lit avant
   d'écrire ses notes de localisation.
+- **Mémoire en fiches** : quand le serveur MCP optionnel `memoire` est monté
+  (fiches datées : leçons, décisions, pièges et règles de travail), les agents
+  appellent `rappeler` devant une erreur déjà vue ou avant une décision de
+  jugement, et `ouvrir` pour lire la fiche retenue. Une fiche est une
+  observation datée : l'application en direct tranche, et un serveur absent
+  ne bloque jamais.
 - **Mémoire QA partagée** : quand le serveur MCP optionnel `qa-brain` est
   monté (RAG sur la mémoire QA de l'équipe : keywords, specs, docs, leçons
   écrites après incident réel), les quatre agents l'interrogent

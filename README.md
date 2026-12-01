@@ -108,6 +108,11 @@ The cycle is closed by mechanical guards and explicit feedback loops:
   (« Écarts constatés à la génération ») before re-stamping; every repair is
   logged in `docs/heal-journal.md`, the drift memory the planner reads before
   writing locator notes.
+- **Fiche memory**: when the optional `memoire` MCP server is mounted (dated
+  fiches: lessons, decisions, traps and working rules), the agents call
+  `rappeler` when an error looks already met or before a judgement call, and
+  `ouvrir` to read the fiche they keep. A fiche is a dated observation: the
+  live application decides, and an absent server never blocks.
 - **Shared QA memory**: when the optional `qa-brain` MCP server is mounted (a
   RAG over the team's QA memory: keywords, specs, docs, lessons written after
   real incidents), the four agents query it (`qa_search`, `qa_ask`,

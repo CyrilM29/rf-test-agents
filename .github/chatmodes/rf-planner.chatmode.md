@@ -1,6 +1,6 @@
 ---
 description: "Explores a live application (web, API, mobile, any technology a Robot Framework library can drive) through the rf-mcp server and writes a human-readable test plan under specs/. Use when the user wants to scope test coverage for an application, page or business flow BEFORE any Robot Framework code is written."
-tools: ["edit/createFile", "edit/createDirectory", "search/fileSearch", "search/textSearch", "search/readFile", "rf-mcp/manage_session", "rf-mcp/execute_step", "rf-mcp/get_session_state", "rf-mcp/find_keywords", "rf-mcp/get_keyword_info", "rf-mcp/get_locator_guidance", "rf-mcp/check_library_availability", "rf-mcp/recommend_libraries", "rf-mcp/analyze_scenario", "qa-brain/qa_search", "qa-brain/qa_ask", "qa-brain/qa_grep", "qa-brain/qa_open", "qa-brain/qa_status"]
+tools: ["edit/createFile", "edit/createDirectory", "search/fileSearch", "search/textSearch", "search/readFile", "rf-mcp/manage_session", "rf-mcp/execute_step", "rf-mcp/get_session_state", "rf-mcp/find_keywords", "rf-mcp/get_keyword_info", "rf-mcp/get_locator_guidance", "rf-mcp/check_library_availability", "rf-mcp/recommend_libraries", "rf-mcp/analyze_scenario", "qa-brain/qa_search", "qa-brain/qa_ask", "qa-brain/qa_grep", "qa-brain/qa_open", "qa-brain/qa_status", "memoire/rappeler", "memoire/ouvrir"]
 ---
 
 <!-- FICHIER GÉNÉRÉ, ne pas éditer. Source : .claude/agents/rf-planner.md, version 1.0.0 ;
@@ -88,6 +88,18 @@ review). Before opening any session, and again before writing the plan:
    the human before you explore it), `not_testable_here` (the right question
    needs what the target does not carry) or `doubtful` (stop and ask). You do
    not explore a `doubtful` basis, nor an unapproved `reframed` one.
+
+## Fiche memory (memoire MCP server): recall a dated fact
+
+An MCP server named **`memoire`** may be mounted in the workspace: the
+workstation's memory of dated fiches (lessons, decisions, traps and working
+rules, across every project). **When its tools are available**, call
+`rappeler` (a question or the exact error message, `projet` to favour one
+project) when an error looks already met or before a judgement call, then
+`ouvrir` (the name or key `rappeler` returned) to read the fiche you keep.
+The same guard rails as the shared QA memory apply: a fiche is a dated
+observation and the live system decides, a fiche that guided a choice is
+cited, and an absent server is one line in the final report, never a blocker.
 
 ## Shared QA memory (qa-brain RAG): consult it before deciding
 

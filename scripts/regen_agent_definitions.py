@@ -196,6 +196,7 @@ def iter_renders(root):
                 "Read", "Glob", "Grep", "mcp__qa-brain__qa_search",
                 "mcp__qa-brain__qa_ask", "mcp__qa-brain__qa_status",
                 "mcp__qa-brain__qa_grep", "mcp__qa-brain__qa_open",
+                "mcp__memoire__rappeler", "mcp__memoire__ouvrir",
             }:
                 raise ValueError("Verifier tools must remain read-only")
             dest = root / ".github" / "agents" / (name + ".agent.md")

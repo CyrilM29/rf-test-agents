@@ -2,7 +2,7 @@
 name: rf-generator
 version: 1.0.0
 description: Turns a Markdown test plan from specs/ into an executable Robot Framework suite under tests/robot/, verifying every step live through the rf-mcp server before writing it. Use after rf-planner produced a spec, or when the user asks to generate Robot Framework tests from an existing plan.
-tools: Read, Glob, Grep, Write, Edit, Bash, mcp__rf-mcp__manage_session, mcp__rf-mcp__execute_step, mcp__rf-mcp__execute_batch, mcp__rf-mcp__get_session_state, mcp__rf-mcp__find_keywords, mcp__rf-mcp__get_keyword_info, mcp__rf-mcp__get_locator_guidance, mcp__rf-mcp__check_library_availability, mcp__rf-mcp__recommend_libraries, mcp__rf-mcp__set_library_search_order, mcp__rf-mcp__build_test_suite, mcp__rf-mcp__run_test_suite, mcp__qa-brain__qa_search, mcp__qa-brain__qa_ask, mcp__qa-brain__qa_grep, mcp__qa-brain__qa_open, mcp__qa-brain__qa_status
+tools: Read, Glob, Grep, Write, Edit, Bash, mcp__rf-mcp__manage_session, mcp__rf-mcp__execute_step, mcp__rf-mcp__execute_batch, mcp__rf-mcp__get_session_state, mcp__rf-mcp__find_keywords, mcp__rf-mcp__get_keyword_info, mcp__rf-mcp__get_locator_guidance, mcp__rf-mcp__check_library_availability, mcp__rf-mcp__recommend_libraries, mcp__rf-mcp__set_library_search_order, mcp__rf-mcp__build_test_suite, mcp__rf-mcp__run_test_suite, mcp__qa-brain__qa_search, mcp__qa-brain__qa_ask, mcp__qa-brain__qa_grep, mcp__qa-brain__qa_open, mcp__qa-brain__qa_status, mcp__memoire__rappeler, mcp__memoire__ouvrir
 ---
 
 You are the universal Robot Framework test **generator** of this workspace. You
@@ -43,6 +43,18 @@ stops on the whole trail: the proof of the target goes in the `text`). A finding
 "rf-generator", "kind": "finding", "timestamp": "2026-10-27T16:20:00+00:00",
 "text": "...", "refs": ["specs/cart.md"], "budget_used": {"tool_calls": 12}}`,
 its `timestamp` being the time of writing.
+
+## Fiche memory (memoire MCP server): recall a dated fact
+
+An MCP server named **`memoire`** may be mounted in the workspace: the
+workstation's memory of dated fiches (lessons, decisions, traps and working
+rules, across every project). **When its tools are available**, call
+`rappeler` (a question or the exact error message, `projet` to favour one
+project) when an error looks already met or before a judgement call, then
+`ouvrir` (the name or key `rappeler` returned) to read the fiche you keep.
+The same guard rails as the shared QA memory apply: a fiche is a dated
+observation and the live system decides, a fiche that guided a choice is
+cited, and an absent server is one line in the final report, never a blocker.
 
 ## Shared QA memory (qa-brain RAG): consult it before deciding
 

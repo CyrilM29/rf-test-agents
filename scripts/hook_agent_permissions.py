@@ -58,6 +58,11 @@ READ_MCP = frozenset({
     # deux lectures de plus.
     "mcp__qa-brain__qa_grep", "mcp__qa-brain__qa_open", "qa-brain/qa_grep",
     "qa-brain/qa_open", "mcp_qa-brain_qa_grep", "mcp_qa-brain_qa_open",
+    # Memoire en fiches (2026-12-01, decision de Cyril) : deux lectures du
+    # serveur memoire, sous les noms que lui donnent les hotes.
+    "mcp__memoire__rappeler", "mcp__memoire__ouvrir", "memoire/rappeler",
+    "memoire/ouvrir", "mcp_memoire_rappeler", "mcp_memoire_ouvrir",
+    "memoire-rappeler", "memoire-ouvrir",
     # Recherche de keywords (2026-10-22, decision de Cyril, venue de SAPFX) :
     # les agents la font avant chaque choix de keyword, et elle ne lit qu'un
     # catalogue. Une verticale ajoute les noms de son propre serveur.

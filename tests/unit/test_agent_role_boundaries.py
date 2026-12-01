@@ -19,6 +19,7 @@ def test_verifier_has_no_execution_or_editing_tools():
         "Read", "Glob", "Grep", "mcp__qa-brain__qa_search",
         "mcp__qa-brain__qa_ask", "mcp__qa-brain__qa_status",
         "mcp__qa-brain__qa_grep", "mcp__qa-brain__qa_open",
+        "mcp__memoire__rappeler", "mcp__memoire__ouvrir",
     }
     assert any(path.name == f"{PREFIX}-verifier.agent.md" for path, _ in regen.iter_renders(ROOT))
 
