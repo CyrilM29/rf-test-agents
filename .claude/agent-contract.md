@@ -66,6 +66,18 @@ started before the owner set one does not pass it: the hook then reads the
 declared and secret-named variables at user level (`HKCU\Environment`), and
 a vertical's server may load its declared names the same way.
 
+The hook also refuses, under every policy (read-only included), a shell command
+or an rf-mcp step that names a variable holding secret VALUES
+(`SECRET_HOLDER_VARIABLES`, today `FLIGHT_RECORDER_SECRETS`, the capture's list
+of the values it masks) or that lists the whole environment (`printenv`, `env`,
+`set`, `export -p`, `Get-ChildItem Env:`, `[Environment]::GetEnvironmentVariables()`,
+`HKCU\Environment`, rf-mcp `Log Environment Variables`). An agent that needs the
+secret NAMES reads them in the project's MCP files and in the hook, and checks a
+secret is set by its name, never by printing. Owner's decision of 2026-12-11,
+after an agent searched the environment for names and read the values. Horizon:
+the text of the call; a program that prints its own environment (`python -c`)
+is not seen, and a search for the variable's own name goes through the Grep tool.
+
 rf-mcp runs Robot Framework steps against the target, never a process. The
 permission hook also denies, under every policy, an rf-mcp call that would
 start one: a process keyword (`Run Process`, `Start Process`, OperatingSystem

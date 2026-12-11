@@ -27,6 +27,11 @@ lecture comprise : la valeur ne part ni vers un sous-agent, ni vers rf-mcp, ni
 dans un fichier ou une commande. Le garde ne retire pas l'appel deja ecrit dans
 la transcription de l'hote.
 
+Une commande shell ou une etape rf-mcp qui nomme une variable PORTEUSE de valeurs de
+secrets (``FLIGHT_RECORDER_SECRETS``) ou affiche l'environnement en bloc (``printenv``,
+``env``, ``set``, ``Get-ChildItem Env:``, ``HKCU\\Environment``) est refusee sous toute
+politique, lecture seule comprise (decision du proprietaire, 2026-12-11).
+
 Un appel rf-mcp qui lancerait un processus (shell, git, ``subprocess``) est
 refuse sous toute politique : un agent sans shell ne s'en refait pas un par le
 serveur, un processus passe par l'outil shell, ou les regles ci-dessus jouent.
@@ -142,7 +147,7 @@ SAFE_TOOL_NAME = re.compile(r"[\w./:-]{1,64}")
 # secret est gardee aussi. Plus courte, une valeur (un mot de passe de labo egal
 # a l'identifiant) se confondrait avec le reste de l'appel.
 SECRET_ENVIRONMENT_VARIABLES = ()
-SECRET_NAME = re.compile(r"(?:PASSWORD|PASSWD|API_KEY|SECRET|TOKEN)$", re.IGNORECASE)
+SECRET_NAME = re.compile(r"(?:PASSWORD|PASSWD|API_KEY|SECRET|TOKEN)S?$", re.IGNORECASE)
 MIN_GUARDED_SECRET_LENGTH = 16
 
 # Processus par rf-mcp (venu d'une verticale, 2026-11-30). Le 2026-11-27, un
@@ -228,6 +233,38 @@ def carried_secret(arguments: object, environ: Mapping[str, str]) -> str | None:
     return None
 
 
+# Variables qui PORTENT des valeurs de secrets sans en etre une par leur nom, et
+# affichages de l'environnement entier (decision du proprietaire, 2026-12-11) : la
+# capture du poste liste dans FLIGHT_RECORDER_SECRETS les valeurs qu'elle masque, et un
+# agent qui cherchait des NOMS de secrets l'a lue, ses valeurs sont arrivees dans la
+# transcription. Horizon : le texte d'une commande shell ou d'une etape rf-mcp ; un
+# programme qui imprime son propre environnement (`python -c`) n'est pas vu.
+SECRET_HOLDER_VARIABLES = ("FLIGHT_RECORDER_SECRETS",)
+ENVIRONMENT_DUMP = re.compile(
+    r"""(?:^|[;&|(`\n]|\$\()\s*(?:printenv|env|set|export\s+-p|declare\s+-[a-z]*[px][a-z]*
+        |typeset\s+-x)\s*(?=$|[;&|)>`\n])
+      | \b(?:Get-ChildItem|gci|dir|ls|Get-Item|gi)\b[^;|\n]*?\benv:\\?(?=$|[|;)\s'"`]|\w*[*?\[])
+      | \[(?:System\.)?Environment\]::GetEnvironmentVariables\s*\(
+      | \bHK(?:CU:?|EY_CURRENT_USER)\\+Environment\b
+      | \b(?:Log|Get)[\s_]*Environment[\s_]*Variables\b
+    """,
+    re.IGNORECASE | re.VERBOSE,
+)
+
+
+def environment_exposure(tool: str, arguments: object) -> str | None:
+    """Ce qu'une commande shell ou une etape rf-mcp lirait de l'environnement sans le devoir : un nom, jamais une valeur."""
+    if tool not in SHELL_TOOLS and not tool.startswith(AUTONOMOUS_MCP_PREFIXES):
+        return None
+    for text in _strings(arguments):
+        for name in SECRET_HOLDER_VARIABLES:
+            if name.lower() in text.lower():
+                return name
+        if ENVIRONMENT_DUMP.search(text):
+            return "the whole environment"
+    return None
+
+
 def _strings(value: object):
     if isinstance(value, str):
         yield value
@@ -302,6 +339,13 @@ def decision(payload: object, *, read_only: bool = False, policy: str = "confirm
             f"This call carries the value of {secret}, a secret of the environment: pass it by "
             f"name (%{{{secret}}} in an rf-mcp step, the environment of a command), never written "
             "in a prompt, a step, a command or a file."
+        ))
+    exposed = environment_exposure(tool, arguments)
+    if exposed:
+        return response("deny", (
+            f"This call would read {exposed}, which holds the VALUES of the workstation's secrets: "
+            "a secret is checked as set by its name, never printed; a search for a variable's own "
+            "name goes through the Grep tool."
         ))
     paths = [arguments[key] for key in ("file_path", "filePath") if key in arguments]
     if any(not isinstance(path, str) for path in paths):
