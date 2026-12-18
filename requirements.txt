@@ -7,7 +7,10 @@ robotframework>=7.0
 # version your team validated: the agents were designed against the 0.31.x
 # contract and re-validated on 0.35.0 (2026-07-24: the generic tool contracts
 # are unchanged; the 0.32/0.33 series were never published).
-rf-mcp
+# Upper bound <1 since 2026-12-18: rf-mcp 2.0 (a rewrite on robotcode, not yet
+# published that day) removes execute_step, build_test_suite and the plugin
+# API the agents call. The bound moves only after 2.0 is qualified.
+rf-mcp>=0.31,<1
 
 # Per-channel libraries: uncomment what your applications need.
 # robotframework-browser        # web (Playwright), then run: rfbrowser init
