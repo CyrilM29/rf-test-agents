@@ -236,3 +236,10 @@ localisation UI5, télémétrie de healing) vit dans le projet SAPFX et y reste.
 Ce projet est le **cœur universel** : uniquement les contrats génériques de
 rf-mcp (`manage_session`, `execute_step`, `get_session_state`,
 `get_locator_guidance`, `run_test_suite`…), sans plugin applicatif requis.
+
+## Contribuer
+
+Les issues et les pull requests sont les bienvenues, écrites avec ou sans
+l'aide de l'IA : [AI_POLICY.md](AI_POLICY.md) (en anglais) dit ce que toute
+contribution doit apporter (comprise, vérifiée par un run, les contrôles locaux
+verts) et ce qu'un relecteur regarde en premier.

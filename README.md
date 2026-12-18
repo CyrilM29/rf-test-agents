@@ -228,3 +228,9 @@ UI5 locator engines, healing telemetry) lives in the SAPFX project and stays
 there. This project is the **universal core**: rf-mcp's generic contracts only
 (`manage_session`, `execute_step`, `get_session_state`, `get_locator_guidance`,
 `run_test_suite`…), no application-specific plugin required.
+
+## Contributing
+
+Issues and pull requests are welcome, written with or without AI assistance:
+[AI_POLICY.md](AI_POLICY.md) says what every contribution needs (understood,
+checked by a run, the local checks green) and what a reviewer looks at first.
